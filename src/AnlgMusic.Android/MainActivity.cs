@@ -4,7 +4,7 @@ using Avalonia;
 using Avalonia.Android;
 using AnlgMusic.App;
 using AvaloniaApp = AnlgMusic.App.App;
-using AnlgMusic.Android.Platform;
+using AnlgMusic.Droid.Platform;
 using AnlgMusic.Core;
 using AnlgMusic.Core.Platform;
 using AnlgMusic.Core.Playback;
