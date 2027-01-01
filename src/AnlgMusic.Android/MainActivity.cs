@@ -25,7 +25,11 @@ public class MainActivity : AvaloniaMainActivity<AvaloniaApp>
 
         // 优先 Oboe 低延迟，原生库没编进来就退到 AudioTrack，两者都是 float 直出
         AudioSinks.Register(() => (IAudioSink?)OboeSink.TryCreate() ?? new AudioTrackSink());
-        AvaloniaApp.Session = new PlayerSession("android", AnlgMusic.App.Audio.AudioEngineFactory.Create());
+        // 首次启动把打包的示例音轨释放到私有目录，装好就有声音可听。
+        AvaloniaApp.Session = new PlayerSession(
+            "android",
+            AnlgMusic.App.Audio.AudioEngineFactory.Create(),
+            DemoAssets.Seeds());
         base.OnCreate(savedInstanceState);
     }
 

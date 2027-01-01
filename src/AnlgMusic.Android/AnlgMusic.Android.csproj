@@ -20,6 +20,11 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
   </ItemGroup>
 
+  <!-- 示例音轨随包内置，首次启动释放到私有目录 -->
+  <ItemGroup>
+    <AndroidAsset Include="..\..\demo\*.wav" Link="demo\%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <!-- NDK 编出的 liboboe_bridge.so 放这儿就会被一起打进 APK -->
   <ItemGroup Condition="Exists('native/libs/arm64-v8a/liboboe_bridge.so')">
     <AndroidNativeLibrary Include="native/libs/arm64-v8a/liboboe_bridge.so" />
