@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -139,6 +140,10 @@ public sealed class DeckView : Control
     private DeckSkin _skin = DeckSkin.Walnut;
     private double _platterAngle;
     private double _needle;
+    private double _drawer;
+    private bool _drawerOpen;
+    private Rect _drawerTab;
+    private readonly Rect[] _sleeves = new Rect[4];
     private Point _heartCenter;
     private DateTime _lastReport = DateTime.UtcNow;
 
@@ -169,6 +174,13 @@ public sealed class DeckView : Control
         }
     }
 
+    public void SetDrawer(bool open)
+    {
+        _drawerOpen = open;
+        _drawer = open ? 1 : 0;
+        InvalidateVisual();
+    }
+
     public void CycleSkin()
     {
         var index = Array.IndexOf(DeckSkin.All, _skin);
@@ -189,6 +201,7 @@ public sealed class DeckView : Control
         var level = playing ? _session.Engine.Level(0) : 0.02;
         _platterAngle += playing ? 1.4 : 0;
         _needle += (level - _needle) * 0.18;
+        _drawer += ((_drawerOpen ? 1 : 0) - _drawer) * 0.24;
 
         if (DateTime.UtcNow - _lastReport > TimeSpan.FromSeconds(2))
         {
@@ -214,6 +227,8 @@ public sealed class DeckView : Control
         DrawSeek(ctx);
         DrawKeys(ctx);
         DrawList(ctx);
+        DrawDrawer(ctx);
+        DrawDrawerTab(ctx);
         DrawDevices(ctx);
         DrawNamePlate(ctx);
     }
@@ -415,8 +430,8 @@ public sealed class DeckView : Control
 
         // 转动反光：两个扇形光斑跟着盘走，静止时也能看出这是块会转的盘
         var start = _platterAngle * Math.PI / 180;
-        DrawSector(ctx, c, discR * 0.995, start, 0.42, 0.045);
-        DrawSector(ctx, c, discR * 0.995, start + 1.55, 0.20, 0.022);
+        DrawSector(ctx, c, discR * 0.995, start, 0.55, 0.026);
+        DrawSector(ctx, c, discR * 0.995, start + 1.55, 0.26, 0.012);
 
         // 标签：黄铜贴图平贴上去，压一条窄边，不要做成凸起的旋钮
         ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#000000"), 0.55), null, c + new Point(0, 1.4), labelR + 2, labelR + 2);
@@ -494,57 +509,127 @@ public sealed class DeckView : Control
     {
         var c = _m.PlatterCenter;
         var r = _m.PlatterRadius;
-        var pivot = _m.ArmPivot;
 
-        var stylusR = r * (0.85 - 0.50 * Progress);
-        var armLength = r * 1.30;
+        // 支点落在盘心右后方，臂长略短于支点到盘心的距离——九寸臂的比例。
+        var pivotAngle = -25 * Math.PI / 180;
+        var pivot = new Point(c.X + Math.Cos(pivotAngle) * r * 1.40, c.Y + Math.Sin(pivotAngle) * r * 1.40);
         var d = Point.Distance(pivot, c);
+        var armLen = r * 0.98;
+        var stylusRadius = r * (0.78 - 0.36 * Progress);
 
-        // 定长臂 + 落在唱片上的针尖，两圆求交得到针尖位置，臂才是真的在扫。
-        Point stylus;
-        if (d <= 0.001 || d > armLength + stylusR || d < Math.Abs(armLength - stylusR))
-        {
-            var ux = (c.X - pivot.X) / Math.Max(d, 0.001);
-            var uy = (c.Y - pivot.Y) / Math.Max(d, 0.001);
-            stylus = new Point(c.X - ux * stylusR, c.Y - uy * stylusR);
-        }
-        else
-        {
-            var a = (armLength * armLength - stylusR * stylusR + d * d) / (2 * d);
-            var h = Math.Sqrt(Math.Max(armLength * armLength - a * a, 0));
-            var ux = (c.X - pivot.X) / d;
-            var uy = (c.Y - pivot.Y) / d;
-            stylus = new Point(pivot.X + a * ux - h * uy, pivot.Y + a * uy + h * ux);
-        }
+        // 定长臂 + 针尖落在沟槽上：两圆求交，取屏幕下方那个解，臂才是真的从外圈扫到标签边。
+        var ux = (c.X - pivot.X) / d;
+        var uy = (c.Y - pivot.Y) / d;
+        var a = (armLen * armLen - stylusRadius * stylusRadius + d * d) / (2 * d);
+        var h = Math.Sqrt(Math.Max(armLen * armLen - a * a, 0.0001));
+        var mid = new Point(pivot.X + a * ux, pivot.Y + a * uy);
+        var s1 = new Point(mid.X - h * uy, mid.Y + h * ux);
+        var s2 = new Point(mid.X + h * uy, mid.Y - h * ux);
+        var stylus = s1.Y > s2.Y ? s1 : s2;
 
-        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.28), 10) { LineCap = PenLineCap.Round },
-            pivot + new Point(4, 9), stylus + new Point(4, 9));
+        var armAngle = Math.Atan2(stylus.Y - pivot.Y, stylus.X - pivot.X);
+        var back = new Point(pivot.X - Math.Cos(armAngle) * armLen * 0.15, pivot.Y - Math.Sin(armAngle) * armLen * 0.15);
 
-        var back = new Point(pivot.X - (stylus.X - pivot.X) * 0.17, pivot.Y - (stylus.Y - pivot.Y) * 0.17);
-        ctx.DrawLine(new Pen(new SolidColorBrush(_skin.MetalDark), 9) { LineCap = PenLineCap.Flat }, pivot, back);
+        // 臂与唱头在盘面上的投影
+        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.24), r * 0.05) { LineCap = PenLineCap.Round },
+            pivot + new Point(7, 11), stylus + new Point(7, 11));
+        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#000000"), 0.20), null, stylus + new Point(5, 7), r * 0.085, r * 0.045);
+
+        // 配重：一根粗圆柱挂在支点后方
+        var cw = r * 0.070;
+        ctx.DrawLine(new Pen(new SolidColorBrush(Darken(_skin.MetalDark, 0.40)), cw) { LineCap = PenLineCap.Round }, pivot, back);
+        ctx.DrawLine(new Pen(new SolidColorBrush(_skin.MetalLight, 0.45), cw * 0.28) { LineCap = PenLineCap.Round },
+            pivot + new Point(-1, -cw * 0.34), back + new Point(-1, -cw * 0.34));
         ctx.DrawEllipse(Metal(_skin.MetalLight, _skin.MetalDark),
-            new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.45), 1), back, r * 0.072, r * 0.072);
+            new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.48), 1), back, cw * 0.60, cw * 0.60);
+        ctx.DrawEllipse(null, new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.32), 1), back, cw * 0.38, cw * 0.38);
 
+        // 轴承座：带滚花的圆盘，中心一颗黄铜轴帽
+        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#000000"), 0.45), null, pivot + new Point(2, 6), r * 0.10, r * 0.10);
         ctx.DrawEllipse(Metal(_skin.MetalLight, _skin.MetalDark),
-            new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.5), 1), pivot, r * 0.105, r * 0.105);
-        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#241c14"), 0.9), null, pivot, r * 0.042, r * 0.042);
+            new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.5), 1.2), pivot, r * 0.095, r * 0.095);
+        for (var i = 0; i < 28; i++)
+        {
+            var ang = i * Math.PI / 14;
+            ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.17), 1),
+                ArcPoint(pivot, r * 0.074, ang), ArcPoint(pivot, r * 0.092, ang));
+        }
 
-        ctx.DrawLine(new Pen(new SolidColorBrush(_skin.MetalDark), 7.5) { LineCap = PenLineCap.Round }, pivot, stylus);
-        ctx.DrawLine(new Pen(new SolidColorBrush(_skin.MetalLight, 0.6), 2) { LineCap = PenLineCap.Round },
-            pivot + new Point(-1.4, -1.8), stylus + new Point(-1.4, -1.8));
+        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#2b2118"), 0.92), null, pivot, r * 0.044, r * 0.044);
+        ctx.DrawEllipse(Metal(Blend(_skin.Accent, Color.Parse("#f0dcb4"), 0.55), _skin.Accent), null, pivot, r * 0.026, r * 0.026);
 
-        var angle = Math.Atan2(stylus.Y - pivot.Y, stylus.X - pivot.X);
-        var head = new Point(stylus.X - Math.Cos(angle) * r * 0.055, stylus.Y - Math.Sin(angle) * r * 0.055);
-        ctx.DrawRectangle(Metal(_skin.MetalLight, _skin.MetalDark),
-            new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.5), 1),
-            new Rect(head.X - r * 0.072, head.Y - r * 0.042, r * 0.144, r * 0.084), 2.4, 2.4);
+        // 臂管：深灰钢，细高光走偏上，下沿留一道暗线，读起来是根圆管
+        var nx = -Math.Sin(armAngle);
+        var ny = Math.Cos(armAngle);
+        var armW = r * 0.036;
+        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#0d0f11"), 0.55), armW * 1.22) { LineCap = PenLineCap.Round }, pivot, stylus);
+        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#33383c")), armW) { LineCap = PenLineCap.Round }, pivot, stylus);
+        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#6b7176")), armW * 0.62) { LineCap = PenLineCap.Round },
+            pivot + new Point(nx * armW * 0.16, ny * armW * 0.16), stylus + new Point(nx * armW * 0.16, ny * armW * 0.16));
+        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#c3c9cd"), 0.85), armW * 0.20) { LineCap = PenLineCap.Round },
+            pivot + new Point(nx * armW * 0.24, ny * armW * 0.24), stylus + new Point(nx * armW * 0.24, ny * armW * 0.24));
+        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#08090a"), 0.5), armW * 0.14) { LineCap = PenLineCap.Round },
+            pivot - new Point(nx * armW * 0.30, ny * armW * 0.30), stylus - new Point(nx * armW * 0.30, ny * armW * 0.30));
+
+        // 唱头：一块斜装的壳，前面挂唱针，侧面一颗黄铜指扣
+        var headAngle = armAngle + 0.34;
+        var headCenter = new Point(stylus.X - Math.Cos(armAngle) * r * 0.062, stylus.Y - Math.Sin(armAngle) * r * 0.062);
+        var shell = Quad(headCenter, headAngle, r * 0.044, r * 0.072);
+        ctx.DrawGeometry(new SolidColorBrush(Color.Parse("#000000"), 0.35), null, Poly(Offset(shell, 4, 6)));
+        ctx.DrawGeometry(Metal(Color.Parse("#7d8388"), Color.Parse("#2b3033")),
+            new Pen(new SolidColorBrush(Color.Parse("#0b0c0d"), 0.85), 1.2), Poly(shell));
+
+        var cartCenter = new Point(headCenter.X + Math.Cos(headAngle) * r * 0.008, headCenter.Y + Math.Sin(headAngle) * r * 0.008);
+        var cart = Quad(cartCenter, headAngle, r * 0.032, r * 0.050);
+        ctx.DrawGeometry(new SolidColorBrush(Color.Parse("#191512")), null, Poly(cart));
+        ctx.DrawGeometry(null, new Pen(new SolidColorBrush(Color.Parse("#5a5147"), 0.6), 1), Poly(cart));
+        foreach (var screw in cart)
+        {
+            ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#b8b2a6"), 0.85), null, screw, r * 0.005, r * 0.005);
+        }
+
+        var lift = Quad(new Point(headCenter.X - Math.Sin(headAngle) * r * 0.055, headCenter.Y + Math.Cos(headAngle) * r * 0.055),
+            headAngle, r * 0.005, r * 0.020);
+        ctx.DrawGeometry(new SolidColorBrush(Blend(_skin.Accent, Color.Parse("#f2d9a4"), 0.45)), null, Poly(lift));
+
+        // 唱针：从唱头前端斜插到沟槽
+        var tip = new Point(stylus.X + Math.Cos(headAngle) * r * 0.018, stylus.Y + Math.Sin(headAngle) * r * 0.018);
+        ctx.DrawGeometry(new SolidColorBrush(Color.Parse("#cfc7b6")), null,
+            Poly(new Point(stylus.X - r * 0.008, stylus.Y - r * 0.006),
+                new Point(stylus.X + r * 0.010, stylus.Y + r * 0.004), tip));
 
         for (var i = 4; i >= 1; i--)
         {
-            ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#d9a441"), 0.05), null, stylus, i * 2.6, i * 2.6);
+            ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#e0b25a"), 0.04), null, tip, i * 2.2, i * 1.6);
         }
 
-        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#e6d6b4")), null, stylus, 1.8, 1.8);
+        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#fff6e2")), null, tip, r * 0.007, r * 0.007);
+    }
+
+    private static Point[] Quad(Point center, double angle, double halfW, double halfL)
+    {
+        var cos = Math.Cos(angle);
+        var sin = Math.Sin(angle);
+        var fw = new Point(cos * halfL, sin * halfL);
+        var sw = new Point(-sin * halfW, cos * halfW);
+        return new[]
+        {
+            new Point(center.X + fw.X + sw.X, center.Y + fw.Y + sw.Y),
+            new Point(center.X + fw.X - sw.X, center.Y + fw.Y - sw.Y),
+            new Point(center.X - fw.X - sw.X, center.Y - fw.Y - sw.Y),
+            new Point(center.X - fw.X + sw.X, center.Y - fw.Y + sw.Y)
+        };
+    }
+
+    private static Point[] Offset(Point[] pts, double dx, double dy)
+    {
+        var result = new Point[pts.Length];
+        for (var i = 0; i < pts.Length; i++)
+        {
+            result[i] = new Point(pts[i].X + dx, pts[i].Y + dy);
+        }
+
+        return result;
     }
 
     // ─────────────────────────── 曲目与进度 ───────────────────────────
@@ -555,37 +640,41 @@ public sealed class DeckView : Control
         var box = _m.Now;
         var current = _session.Current;
 
-        ctx.DrawText(T("正 在 播 放", 8.5 * s, A(_skin.InkMuted, 0.88)), new Point(box.X, box.Y));
+        var eyebrow = T("正 在 播 放", 8.5 * s, A(_skin.InkMuted, 0.88));
+        ctx.DrawText(eyebrow, new Point(box.X, box.Y));
+
+        var timeText = new FormattedText($"{Format(_session.Position)} / {Format(_session.Duration)}",
+            CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+            new Typeface(MonoFamily, FontStyle.Normal, FontWeight.Normal), 11.5 * s,
+            new SolidColorBrush(A(_skin.Ink, 0.80)));
+        ctx.DrawText(timeText, new Point(box.Right - timeText.Width, box.Y + 1));
+
         if (current is null)
         {
             return;
         }
 
         var titleSize = (Layout == DeckLayout.Phone ? 22 : Layout == DeckLayout.Tablet ? 25 : 29) * s;
-        ctx.DrawText(T(current.Title, titleSize, A(_skin.Ink, 0.97), FontWeight.SemiBold,
-                TextAlignment.Left, box.Width - 46 * s),
-            new Point(box.X, box.Y + 15 * s));
+        var title = T(current.Title, titleSize, A(_skin.Ink, 0.97), FontWeight.SemiBold,
+            TextAlignment.Left, box.Width - 46 * s);
+        var titleTop = box.Y + eyebrow.Height + 9 * s;
+        ctx.DrawText(title, new Point(box.X, titleTop));
 
         var meta = T($"{current.Artist} · {current.Album}", 12 * s, A(_skin.InkMuted, 0.94),
             FontWeight.Normal, TextAlignment.Left, box.Width - 46 * s);
-        ctx.DrawText(meta, new Point(box.X, box.Y + 15 * s + titleSize * 1.22));
+        var metaTop = titleTop + Math.Max(title.Height, titleSize * 1.30) + 10 * s;
+        ctx.DrawText(meta, new Point(box.X, metaTop));
 
-        var heart = new Point(box.X + meta.Width + 18 * s, box.Y + 15 * s + titleSize * 1.22 + 7 * s);
+        var heart = new Point(box.X + meta.Width + 16 * s, metaTop + meta.Height / 2);
         _heartCenter = heart;
         var favored = _session.Library.IsFavorite(current.Id);
         ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#000000"), 0.30), null, heart + new Point(0, 2), 14 * s, 14 * s);
         ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#ffffff"), favored ? 0.16 : 0.05),
             new Pen(new SolidColorBrush(A(_skin.Ink, 0.16)), 1), heart, 13 * s, 13 * s);
         var heartText = new FormattedText("♥", CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-            new Typeface(new FontFamily("DejaVu Sans, Noto Sans Symbols 2"), FontStyle.Normal, FontWeight.Normal), 14 * s,
+            new Typeface(new FontFamily("DejaVu Sans, Noto Sans Symbols 2"), FontStyle.Normal, FontWeight.Normal), 13 * s,
             new SolidColorBrush(favored ? _skin.Accent : A(_skin.Ink, 0.5)));
         ctx.DrawText(heartText, new Point(heart.X - heartText.Width / 2, heart.Y - heartText.Height / 2 - 1));
-
-        var timeText = new FormattedText($"{Format(_session.Position)} / {Format(_session.Duration)}",
-            CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-            new Typeface(MonoFamily, FontStyle.Normal, FontWeight.Normal), 11.5 * s,
-            new SolidColorBrush(A(_skin.Ink, 0.80)));
-        ctx.DrawText(timeText, new Point(box.Right - timeText.Width, box.Y + 2 * s));
     }
 
     private void DrawSeek(DrawingContext ctx)
@@ -838,6 +927,135 @@ public sealed class DeckView : Control
         return -1;
     }
 
+
+    private void DrawDrawerTab(DrawingContext ctx)
+    {
+        var s = _m.TextScale;
+        var lib = _m.List;
+        // 贴着曲库下沿的一小段黄铜，抽屉拉出来时也压在最上面
+        var tabW = 96 * s;
+        _drawerTab = new Rect(lib.Right - tabW - 10 * s, lib.Bottom - 11 * s, tabW, 22 * s);
+        ctx.DrawRectangle(new SolidColorBrush(Color.Parse("#000000"), 0.5), null, _drawerTab.Translate(new Point(1, 3)), 6, 6);
+        ctx.DrawRectangle(new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0.4, 1, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(Color.Parse("#4a3624"), 0),
+                new GradientStop(Color.Parse("#241a11"), 1)
+            }
+        }, new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.6), 1), _drawerTab, 6, 6);
+        ctx.DrawRectangle(null, new Pen(new SolidColorBrush(Color.Parse("#c9a86a"), 0.45), 1), _drawerTab.Deflate(2.4), 4, 4);
+        var tabText = T(_drawerOpen ? "收 起 唱 片" : "唱 片 抽 屉", 8 * s, Color.Parse("#dcc9a2"));
+        ctx.DrawText(tabText, new Point(_drawerTab.Center.X - tabText.Width / 2, _drawerTab.Center.Y - tabText.Height / 2));
+    }
+
+
+    // ─────────────────────────── 唱片抽屉 ───────────────────────────
+
+    private void DrawDrawer(DrawingContext ctx)
+    {
+        if (_drawer < 0.02)
+        {
+            return;
+        }
+
+        var s = _m.TextScale;
+        var lib = _m.List;
+        var fade = Math.Clamp(_drawer, 0, 1);
+        var tray = lib.Translate(new Point(0, (1 - fade) * (lib.Height + 26)));
+
+        ctx.DrawRectangle(new SolidColorBrush(Color.Parse("#000000"), 0.55 * fade), null, tray.Translate(new Point(2, 6)), 10, 10);
+
+        var wood = Textures.Brush(Woods[SkinIndex]);
+        ctx.DrawRectangle(wood ?? new SolidColorBrush(_skin.WoodDark),
+            new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.6), 1.4), tray, 10, 10);
+        ctx.DrawRectangle(new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0.2, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0.8, 1, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(A(_skin.WoodLight, 0.24), 0),
+                new GradientStop(A(Darken(_skin.WoodDark, 0.5), 0.52), 1)
+            }
+        }, null, tray, 10, 10);
+        ctx.DrawRectangle(null, new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.4), 3), tray.Deflate(2.5), 8, 8);
+
+        // 托盘内侧下沉一层，唱片立在里面
+        var inner = new Rect(tray.X + 12 * s, tray.Y + 26 * s, tray.Width - 24 * s, tray.Height - 38 * s);
+        ctx.DrawRectangle(new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(Color.Parse("#000000"), 0),
+                new GradientStop(Color.Parse("#1b1611"), 1)
+            }
+        }, new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.55), 1), inner, 6, 6);
+        ctx.DrawRectangle(new SolidColorBrush(A(Color.Parse("#000000"), 0.55)), null,
+            new Rect(inner.X + 3, inner.Y + 3, inner.Width - 6, 5), 2, 2);
+
+        const int cols = 2;
+        var gap = 9 * s;
+        var cw = (inner.Width - gap) / cols;
+        var ch = (inner.Height - gap) / 2;
+
+        for (var i = 0; i < 4; i++)
+        {
+            var card = new Rect(inner.X + i % cols * (cw + gap), inner.Y + i / cols * (ch + gap), cw, ch);
+            _sleeves[i] = card;
+            DrawSleeve(ctx, card, i, s);
+        }
+
+        var handle = new Rect(tray.Center.X - 36 * s, tray.Y + 7 * s, 72 * s, 13 * s);
+        ctx.DrawRectangle(Metal(_skin.MetalLight, _skin.MetalDark),
+            new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.45), 1), handle, 5, 5);
+    }
+
+    private void DrawSleeve(DrawingContext ctx, Rect card, int index, double s)
+    {
+        var tracks = _session.Library.Playlist;
+        var title = index < tracks.Count ? tracks[index].Title : string.Empty;
+        var playing = index == _session.CurrentIndex;
+        var cover = Textures.Image($"covers/{index + 1:00}.webp");
+
+        var side = Math.Min(card.Width, card.Height - 15 * s);
+        var art = new Rect(card.Center.X - side / 2, card.Y, side, side);
+
+        ctx.DrawRectangle(new SolidColorBrush(Color.Parse("#000000"), 0.45), null, art.Translate(new Point(1, 3)), 4, 4);
+        using (ctx.PushClip(new RoundedRect(art, 4)))
+        {
+            if (cover is not null)
+            {
+                ctx.DrawImage(cover, new Rect(0, 0, cover.Size.Width, cover.Size.Height), art);
+            }
+            else
+            {
+                ctx.DrawRectangle(new SolidColorBrush(_skin.MetalDark), null, art);
+            }
+
+            ctx.DrawRectangle(new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(0.6, 1, RelativeUnit.Relative),
+                GradientStops =
+                {
+                    new GradientStop(A(Color.Parse("#ffffff"), 0.14), 0),
+                    new GradientStop(A(Color.Parse("#000000"), 0.26), 1)
+                }
+            }, null, art);
+        }
+
+        ctx.DrawRectangle(null, new Pen(new SolidColorBrush(playing ? _skin.Accent : Color.Parse("#000000"), playing ? 1 : 0.6), 1.2), art, 4, 4);
+
+        var caption = T(title, 7.5 * s, playing ? A(_skin.Accent, 0.95) : A(_skin.Ink, 0.78),
+            playing ? FontWeight.SemiBold : FontWeight.Normal, TextAlignment.Center, card.Width);
+        ctx.DrawText(caption, new Point(card.X, art.Bottom + 2 * s));
+    }
+
     // ─────────────────────────── 设备与铭牌 ───────────────────────────
 
     private void DrawDevices(DrawingContext ctx)
@@ -856,8 +1074,9 @@ public sealed class DeckView : Control
             EndPoint = new RelativePoint(0.7, 1, RelativeUnit.Relative),
             GradientStops =
             {
-                new GradientStop(Color.Parse("#1c1612"), 0.92),
-                new GradientStop(Color.Parse("#0d0907"), 0.98)
+                new GradientStop(Color.Parse("#1d1712"), 0),
+                new GradientStop(Color.Parse("#120d09"), 0.78),
+                new GradientStop(Color.Parse("#0a0705"), 1)
             }
         }, new Pen(new SolidColorBrush(A(PanelInk, 0.14)), 1), box, 8, 8);
 
@@ -995,6 +1214,31 @@ public sealed class DeckView : Control
             return;
         }
 
+        if (_drawerTab.Contains(p))
+        {
+            _drawerOpen = !_drawerOpen;
+            e.Handled = true;
+            return;
+        }
+
+        if (_drawer > 0.5)
+        {
+            for (var i = 0; i < _sleeves.Length; i++)
+            {
+                if (!_sleeves[i].Contains(p) || i >= _session.Library.Playlist.Count)
+                {
+                    continue;
+                }
+
+                _session.Select(i);
+                _drawerOpen = false;
+                e.Handled = true;
+                return;
+            }
+
+            return;
+        }
+
         var row = RowAt(p);
         if (row >= 0)
         {
@@ -1014,6 +1258,7 @@ public sealed class DeckView : Control
             case Key.Up: _session.Select(Math.Max(0, _session.CurrentIndex - 1)); break;
             case Key.Down: _session.Select(Math.Min(_session.Library.Playlist.Count - 1, _session.CurrentIndex + 1)); break;
             case Key.T: CycleSkin(); break;
+            case Key.D: _drawerOpen = !_drawerOpen; break;
             default: return;
         }
 

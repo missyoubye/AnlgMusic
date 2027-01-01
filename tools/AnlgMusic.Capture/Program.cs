@@ -42,7 +42,8 @@ internal static class Program
             (DeckLayout.Desk, DeckSkin.Graphite, "desk-石墨黑"),
             (DeckLayout.Desk, DeckSkin.Silver, "desk-雪花砂"),
             (DeckLayout.Tablet, DeckSkin.Walnut, "tablet-深胡桃"),
-            (DeckLayout.Phone, DeckSkin.Walnut, "phone-深胡桃")
+            (DeckLayout.Phone, DeckSkin.Walnut, "phone-深胡桃"),
+            (DeckLayout.Desk, DeckSkin.Walnut, "desk-深胡桃-抽屉打开")
         };
 
         foreach (var shot in shots)
@@ -53,6 +54,10 @@ internal static class Program
 
             var deck = window.DeckControl!;
             deck.Skin = shot.Skin;
+            if (shot.Name.Contains("抽屉"))
+            {
+                deck.SetDrawer(true);
+            }
             for (var i = 0; i < 10; i++)
             {
                 AvaloniaHeadlessPlatform.ForceRenderTimerTick();
