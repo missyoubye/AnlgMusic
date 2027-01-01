@@ -3,7 +3,7 @@ using Android.Content;
 using Android.OS;
 using AndroidX.Core.App;
 
-namespace AnlgMusic.Android.Platform;
+namespace AnlgMusic.Droid.Platform;
 
 /// <summary>
 /// 媒体前台服务。2026 起 Android 14+ 要求 foregroundServiceType=mediaPlayback，

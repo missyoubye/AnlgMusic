@@ -1,7 +1,7 @@
 using Android.Media;
 using AnlgMusic.Core.Playback;
 
-namespace AnlgMusic.Android.Platform;
+namespace AnlgMusic.Droid.Platform;
 
 /// <summary>
 /// 安卓兜底输出端点：直接用平台的 AudioTrack 推 IEEE float PCM。

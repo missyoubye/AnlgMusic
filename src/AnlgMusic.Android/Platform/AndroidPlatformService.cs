@@ -2,7 +2,7 @@ using Android.Content;
 using Android.OS;
 using AnlgMusic.Core.Platform;
 
-namespace AnlgMusic.Android.Platform;
+namespace AnlgMusic.Droid.Platform;
 
 /// <summary>
 /// 安卓侧的平台能力组装：媒体通知、前台服务、路径。共享 UI 只看到三个接口。
@@ -52,7 +52,7 @@ public sealed class AndroidForegroundAudio : IBackgroundAudioHost
 
     public void Acquire(string reason)
     {
-        var intent = new Intent(_activity, typeof(AnlgMusic.Android.Platform.PlaybackService));
+        var intent = new Intent(_activity, typeof(AnlgMusic.Droid.Platform.PlaybackService));
         intent.PutExtra("reason", reason);
         if (Build.VERSION.SdkInt >= BuildVersionCodes.O)
         {
@@ -66,6 +66,6 @@ public sealed class AndroidForegroundAudio : IBackgroundAudioHost
 
     public void Release()
     {
-        _activity.StopService(new Intent(_activity, typeof(AnlgMusic.Android.Platform.PlaybackService)));
+        _activity.StopService(new Intent(_activity, typeof(AnlgMusic.Droid.Platform.PlaybackService)));
     }
 }

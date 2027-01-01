@@ -1,7 +1,7 @@
 using Android.Media;
 using AnlgMusic.Core.Platform;
 
-namespace AnlgMusic.Android.Platform;
+namespace AnlgMusic.Droid.Platform;
 
 /// <summary>安卓媒体会话与通知栏控制。命令回调统一成 MediaCommand。</summary>
 public sealed class AndroidMediaSession : IMediaSessionService, IDisposable

@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using AnlgMusic.Core.Playback;
 
-namespace AnlgMusic.Android.Platform;
+namespace AnlgMusic.Droid.Platform;
 
 /// <summary>
 /// 安卓主输出端点：走 Oboe（AAudio / OpenSL ES 自适应），float 直出、低延迟模式优先。

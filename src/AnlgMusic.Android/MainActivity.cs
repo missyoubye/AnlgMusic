@@ -3,21 +3,22 @@ using Android.Content.PM;
 using Avalonia;
 using Avalonia.Android;
 using AnlgMusic.App;
+using AvaloniaApp = AnlgMusic.App.App;
 using AnlgMusic.Android.Platform;
 using AnlgMusic.Core;
 using AnlgMusic.Core.Platform;
 using AnlgMusic.Core.Playback;
 
-namespace AnlgMusic.Android;
+namespace AnlgMusic.Droid;
 
 [Activity(
-    Label = "同轴",
+    Label = "ANLG MUSIC",
     Theme = "@style/MyTheme.NoActionBar",
     Icon = "@drawable/icon",
     MainLauncher = true,
     LaunchMode = LaunchMode.SingleTop,
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.UiMode)]
-public class MainActivity : AvaloniaMainActivity<App>
+public class MainActivity : AvaloniaMainActivity<AvaloniaApp>
 {
     protected override void OnCreate(Android.OS.Bundle? savedInstanceState)
     {
@@ -26,7 +27,7 @@ public class MainActivity : AvaloniaMainActivity<App>
 
         // 优先 Oboe 低延迟，原生库没编进来就退到 AudioTrack，两者都是 float 直出
         AudioSinks.Register(() => OboeSink.TryCreate() ?? new AudioTrackSink());
-        App.Session = new PlayerSession("android", Audio.AudioEngineFactory.Create());
+        AvaloniaApp.Session = new PlayerSession("android", Audio.AudioEngineFactory.Create());
         base.OnCreate(savedInstanceState);
     }
 

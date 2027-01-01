@@ -5,7 +5,7 @@
     <CheckEolTargetFramework>false</CheckEolTargetFramework>
     <TargetFramework>net8.0-android34.0</TargetFramework>
     <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
-    <RootNamespace>AnlgMusic.Android</RootNamespace>
+    <RootNamespace>AnlgMusic.Droid</RootNamespace>
     <ApplicationId>com.missyoubye.anlgmusic</ApplicationId>
     <AndroidManifest>Properties\AndroidManifest.xml</AndroidManifest>
     <AndroidEnableProfiledAot>true</AndroidEnableProfiledAot>
