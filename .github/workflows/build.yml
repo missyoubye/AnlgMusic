@@ -79,7 +79,6 @@ jobs:
   android:
     name: Android APK
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -92,7 +91,27 @@ jobs:
           dotnet publish src/AnlgMusic.Android/AnlgMusic.Android.csproj
           -c Release -f net8.0-android34.0 -p:AndroidPackageFormat=apk
           -o publish/android
+      - name: 收集安装包
+        run: |
+          mkdir -p out
+          find publish/android -name '*.apk' -exec cp {} out/anlgmusic.apk \;
+          ls -la out
+
       - uses: actions/upload-artifact@v4
         with:
           name: anlgmusic-android
-          path: publish/android/**/*.apk
+          path: out/anlgmusic.apk
+
+      - name: 挂到发布页
+        if: hashFiles('out/anlgmusic.apk') != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: ANLG MUSIC · Android 预览包
+          prerelease: true
+          files: out/anlgmusic.apk
+          body: |
+            侧载安装：手机允许「未知来源」后直接安装此 APK（arm64 / x64 通用打包）。
+
+            音频走 AudioTrack 浮点直出；若仓库里已编入 `liboboe_bridge.so`，会自动切到 Oboe 低延迟通道。
+            示例音轨随包内置，装好即可播放。
