@@ -22,7 +22,7 @@ public sealed class AndroidMediaSession : IMediaSessionService, IDisposable
         _handler = handler;
         _session ??= new MediaSession(Android.App.Application.Context, "anlgmusic");
         _session.SetCallback(new Callback(this));
-        _session.SetActive(true);
+        _session.Active = true;
     }
 
     public void Update(MediaSessionInfo info)
@@ -49,7 +49,10 @@ public sealed class AndroidMediaSession : IMediaSessionService, IDisposable
 
     public void Clear()
     {
-        _session?.SetActive(false);
+        if (_session is not null)
+        {
+            _session.Active = false;
+        }
         _session?.Dispose();
         _session = null;
     }
