@@ -6,6 +6,9 @@ namespace AnlgMusic.Core.Playback;
 /// </summary>
 public interface IAudioEngine : IDisposable
 {
+    /// <summary>自然播完时触发，上层据此自动下一首。</summary>
+    event Action? Ended;
+
     bool IsPlaying { get; }
     TimeSpan Position { get; }
     TimeSpan Duration { get; }

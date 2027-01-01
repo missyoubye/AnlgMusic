@@ -23,10 +23,7 @@ public sealed class PlayerSession : IDisposable
         Library = new CrdtLibrary();
         Engine = engine ?? new SimulatedEngine();
 
-        if (engine is SimulatedEngine sim)
-        {
-            sim.Ended += () => Next(autoPlay: true);
-        }
+        Engine.Ended += () => Next(autoPlay: true);
 
         Seed(seed ?? SampleCatalog.Tracks);
     }
@@ -81,7 +78,10 @@ public sealed class PlayerSession : IDisposable
 
         _index = index;
         var track = playlist[index];
-        Engine.Load($"anlgmusic://{track.SourceId}/{track.Id}", track.Duration);
+        var uri = Path.IsPathRooted(track.SourceId) || track.SourceId.StartsWith("file:", StringComparison.OrdinalIgnoreCase)
+            ? track.SourceId
+            : $"anlgmusic://{track.SourceId}/{track.Id}";
+        Engine.Load(uri, track.Duration);
         if (autoPlay)
         {
             Engine.Play();

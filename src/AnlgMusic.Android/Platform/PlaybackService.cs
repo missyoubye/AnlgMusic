@@ -57,8 +57,10 @@ public sealed class PlaybackService : Service
     private Notification BuildNotification(bool isPlaying)
     {
         var builder = new NotificationCompat.Builder(this, ChannelId)
-            .SetContentTitle("同轴")
-            .SetContentText("正在播放")
+            .SetContentTitle(AnlgMusic.App.App.Session?.Current?.Title ?? "ANLG MUSIC")
+            .SetContentText(AnlgMusic.App.App.Session?.Current is { } track
+                ? $"{track.Artist} · {track.Album}"
+                : "正在播放")
             .SetSmallIcon(global::Android.Resource.Drawable.IcMediaPlay)
             .SetOngoing(isPlaying)
             .SetOnlyAlertOnce(true)

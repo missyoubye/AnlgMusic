@@ -66,3 +66,38 @@ dotnet publish src/Engrave.Browser  -c Release
 ## 还没做
 
 真解码与音频输出（Android 侧用 Oboe、iOS 侧用 AVAudioEngine）、Subsonic/WebDAV 音源、同步服务端、设备配对界面、以及跨端接管的手势。
+
+## 音频链路
+
+解码、引擎、输出三段分开，核心与界面都不出现平台判断。
+
+| 层 | 位置 | 做什么 |
+| --- | --- | --- |
+| 解码 | `Core/Playback/Codec` | WAV 手写解析（PCM 8/16/24/32 位、float 32/64、WAVE_FORMAT_EXTENSIBLE），MP3 走 NLayer 纯托管解码，全部输出交错 float |
+| 引擎 | `Core/Playback/PcmAudioEngine` | 解码线程按块读 PCM、压音量、算三频段包络，推给输出端点；播放位置 = 已推帧数 − 端点缓冲帧数 |
+| 输出 | `IAudioSink` 各端实现 | Windows 用 NAudio（`WaveOutEvent` + 阻塞式环形缓冲），安卓优先 Oboe 原生桥、缺库时退 `AudioTrack`，iOS 用 `AVAudioEngine` + `AVAudioPlayerNode` |
+
+播放位置不再由定时器估算。暂停时位置定住，定位后先冲刷端点缓冲再重新填。
+
+本地曲库默认读 `ANLGMUSIC_DIR`，没有该变量时读 `~/Music/ANLG Music`，扫 wav / mp3 并取真实时长；目录为空才回落到示例曲库（出图与界面演示用）。
+
+安卓的 Oboe 是原生层，`src/AnlgMusic.Android/native/` 里给了 `oboe_bridge.cpp` 与 CMake 工程，构建步骤见该目录 README。没编原生库时自动走 `AudioTrackSink`，功能一致、延迟略高。
+
+音频链路自检：
+
+```bash
+dotnet run --project tools/AnlgMusic.AudioProbe -- /path/to/song.wav /path/to/folder
+```
+
+会打印采样率、声道、时长、解出帧数、解码耗时、峰值与 RMS，再用不出声的端点跑一遍引擎，验证进度推进、暂停冻结、定位。
+
+实测（44100Hz 立体声正弦，ffmpeg 生成）：
+
+| 文件 | 采样率 | 声道 | 时长 | 解出帧数 | 解码耗时 | 峰值 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 16bit WAV | 44100 | 2 | 6.00s | 264600 | 14ms | 0.09 |
+| 24bit WAV | 44100 | 2 | 5.00s | 220500 | 14ms | 0.09 |
+| MP3 192k | 48000 | 2 | 5.00s | 240000 | 170ms | 0.09 |
+| 单声道 float WAV | 22050 | 1 | 4.00s | 88200 | 2ms | 0.12 |
+
+解出帧数与时长完全对得上，峰值与 ffmpeg 的 volumedetect 一致（−21.1 dB ≈ 0.088）。

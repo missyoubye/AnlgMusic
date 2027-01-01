@@ -38,7 +38,9 @@ public sealed class CrdtLibrary
                 var track = TrackCodec.Decode(op.Payload);
                 if (track is not null)
                 {
-                    _tracks[track.Id] = track;
+                    // 主键认 op 的目标 ID：解码重算的哈希只用于内容识别，
+                    // 本地扫描（按文件路径成 ID）与远端写入才不会错位成两条。
+                    _tracks[op.TargetId] = track with { Id = op.TargetId };
                     changed = true;
                 }
 

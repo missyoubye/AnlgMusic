@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
   <key>CFBundleDisplayName</key>
-  <string>同轴</string>
+  <string>ANLG MUSIC</string>
   <key>CFBundleIdentifier</key>
-  <string>com.missyoubye.coaxial</string>
+  <string>com.missyoubye.anlgmusic</string>
   <key>CFBundleShortVersionString</key>
-  <string>0.1.0</string>
+  <string>0.2.0</string>
   <key>CFBundleVersion</key>
   <string>1</string>
   <key>LSRequiresIPhoneOS</key>
