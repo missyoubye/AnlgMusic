@@ -142,7 +142,7 @@ public sealed class DeckView : Control
     private double _needle;
     private double _drawer;
     private bool _drawerOpen;
-    private Rect _drawerTab;
+    private Rect _drawerBtn;
     private readonly Rect[] _sleeves = new Rect[4];
     private Point _heartCenter;
     private DateTime _lastReport = DateTime.UtcNow;
@@ -228,7 +228,7 @@ public sealed class DeckView : Control
         DrawKeys(ctx);
         DrawList(ctx);
         DrawDrawer(ctx);
-        DrawDrawerTab(ctx);
+        DrawDrawerButton(ctx);
         DrawDevices(ctx);
         DrawNamePlate(ctx);
     }
@@ -856,7 +856,7 @@ public sealed class DeckView : Control
 
         ctx.DrawText(T("曲　库", 11 * s, A(PanelInk, 0.90), FontWeight.SemiBold), new Point(glass.X + 10, glass.Y + 9));
         var count = T($"{_session.Library.Playlist.Count} 首", 9 * s, A(PanelInkMuted, 0.86));
-        ctx.DrawText(count, new Point(glass.Right - count.Width - 10, glass.Y + 10));
+        ctx.DrawText(count, new Point(glass.Right - count.Width - 40 * s, glass.Y + 10));
 
         ctx.DrawLine(new Pen(new SolidColorBrush(A(PanelInk, 0.12)), 1),
             new Point(glass.X + 8, glass.Y + 30 * s), new Point(glass.Right - 8, glass.Y + 30 * s));
@@ -928,29 +928,40 @@ public sealed class DeckView : Control
     }
 
 
-    private void DrawDrawerTab(DrawingContext ctx)
+    private void DrawDrawerButton(DrawingContext ctx)
     {
         var s = _m.TextScale;
-        var lib = _m.List;
-        // 贴着曲库下沿的一小段黄铜，抽屉拉出来时也压在最上面
-        var tabW = 96 * s;
-        _drawerTab = new Rect(lib.Right - tabW - 10 * s, lib.Bottom - 11 * s, tabW, 22 * s);
-        ctx.DrawRectangle(new SolidColorBrush(Color.Parse("#000000"), 0.5), null, _drawerTab.Translate(new Point(1, 3)), 6, 6);
+        var glass = _m.List.Deflate(8);
+        var size = 24 * s;
+        _drawerBtn = new Rect(glass.Right - size - 4 * s, glass.Y + 5 * s, size, size * 0.86);
+
+        var active = _drawerOpen || _drawer > 0.35;
+
+        ctx.DrawRectangle(new SolidColorBrush(Color.Parse("#000000"), 0.45), null, _drawerBtn.Translate(new Point(0, 2)), 5, 5);
         ctx.DrawRectangle(new LinearGradientBrush
         {
-            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-            EndPoint = new RelativePoint(0.4, 1, RelativeUnit.Relative),
+            StartPoint = new RelativePoint(0.2, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0.8, 1, RelativeUnit.Relative),
             GradientStops =
             {
-                new GradientStop(Color.Parse("#4a3624"), 0),
-                new GradientStop(Color.Parse("#241a11"), 1)
+                new GradientStop(Color.Parse("#3a3026"), 0),
+                new GradientStop(Color.Parse("#161210"), 1)
             }
-        }, new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.6), 1), _drawerTab, 6, 6);
-        ctx.DrawRectangle(null, new Pen(new SolidColorBrush(Color.Parse("#c9a86a"), 0.45), 1), _drawerTab.Deflate(2.4), 4, 4);
-        var tabText = T(_drawerOpen ? "收 起 唱 片" : "唱 片 抽 屉", 8 * s, Color.Parse("#dcc9a2"));
-        ctx.DrawText(tabText, new Point(_drawerTab.Center.X - tabText.Width / 2, _drawerTab.Center.Y - tabText.Height / 2));
-    }
+        }, new Pen(new SolidColorBrush(active ? A(_skin.Accent, 0.85) : Color.Parse("#c9a86a"), active ? 0.85 : 0.32), 1),
+            _drawerBtn, 5, 5);
 
+        var ink = new SolidColorBrush(active ? _skin.Accent : Color.Parse("#d2c4a2"));
+        var cx = _drawerBtn.Center.X;
+        var cy = _drawerBtn.Center.Y;
+        var unit = size * 0.5;
+
+        // 柜体 + 抽屉把手 + 上方两层唱片
+        ctx.DrawRectangle(null, new Pen(ink, 1),
+            new Rect(cx - unit * 0.52, cy - unit * 0.26, unit * 1.04, unit * 0.68), 1.4, 1.4);
+        ctx.DrawLine(new Pen(ink, 1.2), new Point(cx - unit * 0.20, cy + unit * 0.10), new Point(cx + unit * 0.20, cy + unit * 0.10));
+        ctx.DrawLine(new Pen(ink, 1), new Point(cx - unit * 0.62, cy - unit * 0.50), new Point(cx + unit * 0.62, cy - unit * 0.50));
+        ctx.DrawLine(new Pen(ink, 1), new Point(cx - unit * 0.52, cy - unit * 0.68), new Point(cx + unit * 0.52, cy - unit * 0.68));
+    }
 
     // ─────────────────────────── 唱片抽屉 ───────────────────────────
 
@@ -1214,7 +1225,7 @@ public sealed class DeckView : Control
             return;
         }
 
-        if (_drawerTab.Contains(p))
+        if (_drawerBtn.Contains(p))
         {
             _drawerOpen = !_drawerOpen;
             e.Handled = true;
