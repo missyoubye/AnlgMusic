@@ -22,7 +22,7 @@ public sealed class AndroidMediaSession : IMediaSessionService, IDisposable
         _handler = handler;
         _session ??= new MediaSession(Android.App.Application.Context, "anlgmusic");
         _session.SetCallback(new Callback(this));
-        _session.Active = true;
+        _session.SetActive(true);
     }
 
     public void Update(MediaSessionInfo info)
@@ -37,9 +37,11 @@ public sealed class AndroidMediaSession : IMediaSessionService, IDisposable
 
         _session.SetMetadata(metadata);
         var state = info.IsPlaying ? PlaybackStateCode.Playing : PlaybackStateCode.Paused;
+        // 动作位掩码直接用 Android 定义的常量值，避免绑定名差异：
+        // STOP 1、PAUSE 2、PLAY 4、SKIP_TO_NEXT 16、SKIP_TO_PREVIOUS 32、SEEK_TO 256。
+        const long actions = 1L | 2L | 4L | 16L | 32L | 256L;
         var playback = new PlaybackState.Builder()
-            .SetActions(PlaybackState.ActionPlay | PlaybackState.ActionPause | PlaybackState.ActionPlayPause
-                        | PlaybackState.ActionSkipNext | PlaybackState.ActionSkipPrevious)
+            .SetActions(actions)
             .SetState(state, (long)info.Position.TotalMilliseconds, 1f)
             .Build()!;
         _session.SetPlaybackState(playback);
@@ -47,7 +49,7 @@ public sealed class AndroidMediaSession : IMediaSessionService, IDisposable
 
     public void Clear()
     {
-        _session?.Active = false;
+        _session?.SetActive(false);
         _session?.Dispose();
         _session = null;
     }

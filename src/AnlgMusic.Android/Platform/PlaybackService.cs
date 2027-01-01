@@ -66,9 +66,8 @@ public sealed class PlaybackService : Service
             .SetOnlyAlertOnce(true)
             .SetVisibility(NotificationCompat.VisibilityPublic);
 
-        // MediaStyle + MediaSession 令牌挂上，锁屏才会出现完整的进度与按键。
-        var style = new AndroidX.Media.App.NotificationCompat.MediaStyle()
-            .SetShowActionsInCompactView(0, 1, 2);
+        // MediaStyle 让通知归入媒体样式；紧凑视图暂时不指定按钮，等媒体会话挂好再补。
+        var style = new AndroidX.Media.App.NotificationCompat.MediaStyle();
         builder.SetStyle(style);
 
         return builder.Build()!;

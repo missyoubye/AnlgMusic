@@ -49,7 +49,7 @@ public sealed class AudioTrackSink : IAudioSink
         var channelMask = _channels == 1 ? ChannelOut.Mono : ChannelOut.Stereo;
         var bufferBytes = _sampleRate * _channels * 4 / 5; // 200ms 的 float 缓冲
         _track = new AudioTrack(
-            Stream.Music,
+            Android.Media.Stream.Music,
             _sampleRate,
             channelMask,
             Encoding.PcmFloat,
