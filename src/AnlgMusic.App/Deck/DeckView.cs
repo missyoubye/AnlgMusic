@@ -50,16 +50,16 @@ public sealed class DeckMetrics
         Width = 1440,
         Height = 900,
         Chassis = new Rect(70, 60, 1300, 780),
-        PlatterCenter = new Point(1140, 400),
-        PlatterRadius = 185,
-        ArmPivot = new Point(1288, 190),
+        PlatterCenter = new Point(1105, 400),
+        PlatterRadius = 182,
+        ArmPivot = new Point(1319, 300),
         Now = new Rect(130, 168, 400, 132),
         Seek = new Rect(130, 318, 400, 12),
         Keys = new Rect(130, 352, 400, 62),
         KeyWidth = 72,
         KeyHeight = 62,
         KeyGap = 10,
-        List = new Rect(560, 158, 370, 600),
+        List = new Rect(560, 158, 350, 600),
         Rows = 10,
         Devices = new Rect(130, 470, 400, 120),
         NamePlate = new Rect(130, 764, 300, 46),
@@ -538,7 +538,7 @@ public sealed class DeckView : Control
 
         // 支点落在盘心右后方，臂长略短于支点到盘心的距离——九寸臂的比例。
         var pivotAngle = -25 * Math.PI / 180;
-        var pivot = new Point(c.X + Math.Cos(pivotAngle) * r * 1.40, c.Y + Math.Sin(pivotAngle) * r * 1.40);
+        var pivot = new Point(c.X + Math.Cos(pivotAngle) * r * 1.30, c.Y + Math.Sin(pivotAngle) * r * 1.30);
         var d = Point.Distance(pivot, c);
         var armLen = r * 0.98;
         var stylusRadius = r * (0.78 - 0.36 * Progress);
@@ -561,60 +561,89 @@ public sealed class DeckView : Control
             pivot + new Point(7, 11), stylus + new Point(7, 11));
         ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#000000"), 0.20), null, stylus + new Point(5, 7), r * 0.085, r * 0.045);
 
-        // 配重：一根粗圆柱挂在支点后方
-        var cw = r * 0.070;
-        ctx.DrawLine(new Pen(new SolidColorBrush(Darken(_skin.MetalDark, 0.40)), cw) { LineCap = PenLineCap.Round }, pivot, back);
-        ctx.DrawLine(new Pen(new SolidColorBrush(_skin.MetalLight, 0.45), cw * 0.28) { LineCap = PenLineCap.Round },
-            pivot + new Point(-1, -cw * 0.34), back + new Point(-1, -cw * 0.34));
-        ctx.DrawEllipse(Metal(_skin.MetalLight, _skin.MetalDark),
-            new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.48), 1), back, cw * 0.60, cw * 0.60);
-        ctx.DrawEllipse(null, new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.32), 1), back, cw * 0.38, cw * 0.38);
-
-        // 轴承座：带滚花的圆盘，中心一颗黄铜轴帽
-        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#000000"), 0.45), null, pivot + new Point(2, 6), r * 0.10, r * 0.10);
-        ctx.DrawEllipse(Metal(_skin.MetalLight, _skin.MetalDark),
-            new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.5), 1.2), pivot, r * 0.095, r * 0.095);
-        for (var i = 0; i < 28; i++)
+        // 支点底座：一块压在木壳上的圆铝板，带车削环与一圈极细黄铜边
+        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#000000"), 0.42), null, pivot + new Point(3, 9), r * 0.160, r * 0.160);
+        ctx.DrawEllipse(Metal(Color.Parse("#8d9298"), Color.Parse("#22262a")),
+            new Pen(new SolidColorBrush(Color.Parse("#0a0b0c"), 0.55), 1.4), pivot, r * 0.152, r * 0.152);
+        for (var i = 1; i <= 5; i++)
         {
-            var ang = i * Math.PI / 14;
-            ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.17), 1),
-                ArcPoint(pivot, r * 0.074, ang), ArcPoint(pivot, r * 0.092, ang));
+            ctx.DrawEllipse(null, new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.10 + i * 0.012), 1),
+                pivot, r * 0.152 * i / 6, r * 0.152 * i / 6);
         }
 
-        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#2b2118"), 0.92), null, pivot, r * 0.044, r * 0.044);
-        ctx.DrawEllipse(Metal(Blend(_skin.Accent, Color.Parse("#f0dcb4"), 0.55), _skin.Accent), null, pivot, r * 0.026, r * 0.026);
+        ctx.DrawEllipse(null, new Pen(new SolidColorBrush(Blend(_skin.Accent, Color.Parse("#f3ddaa"), 0.5), 0.55), 1.1),
+            pivot, r * 0.112, r * 0.112);
 
-        // 臂管：深灰钢，细高光走偏上，下沿留一道暗线，读起来是根圆管
+        // 配重：支点后方的圆柱，末端一块黄铜盖
+        var cw = r * 0.062;
+        var cwBack = new Point(pivot.X - Math.Cos(armAngle) * armLen * 0.24, pivot.Y - Math.Sin(armAngle) * armLen * 0.24);
+        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#0b0d0f"), 0.45), cw * 1.5) { LineCap = PenLineCap.Round },
+            pivot + new Point(3, 7), cwBack + new Point(3, 7));
+        ctx.DrawLine(new Pen(new SolidColorBrush(Darken(_skin.MetalDark, 0.45)), cw * 1.32) { LineCap = PenLineCap.Round }, pivot, cwBack);
+        ctx.DrawLine(new Pen(new SolidColorBrush(_skin.MetalLight), cw) { LineCap = PenLineCap.Round }, pivot, cwBack);
+        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#20262b"), 0.85), cw * 0.55) { LineCap = PenLineCap.Round },
+            pivot + new Point(0, 0), cwBack + new Point(0, 0));
+        var cwHi = new Point(-Math.Sin(armAngle) * cw * 0.30, Math.Cos(armAngle) * cw * 0.30);
+        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#e8eef3"), 0.55), cw * 0.16) { LineCap = PenLineCap.Round },
+            pivot + cwHi, cwBack + cwHi);
+        ctx.DrawEllipse(Metal(Blend(_skin.Accent, Color.Parse("#e9cf9a"), 0.5), _skin.Accent),
+            new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.35), 1), cwBack, cw * 0.60, cw * 0.60);
+
+        // 轴承：黄铜轴座 + 一颗深色轴帽，滚花环压在铝板上
+        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#000000"), 0.40), null, pivot + new Point(1, 5), r * 0.088, r * 0.088);
+        ctx.DrawEllipse(Metal(Blend(_skin.Accent, Color.Parse("#f0d9a6"), 0.35), Darken(_skin.Accent, 0.42)),
+            new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.45), 1), pivot, r * 0.080, r * 0.080);
+        for (var i = 0; i < 36; i++)
+        {
+            var ang = i * Math.PI / 18;
+            ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.16), 1),
+                ArcPoint(pivot, r * 0.058, ang), ArcPoint(pivot, r * 0.078, ang));
+        }
+
+        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#221a13")), null, pivot, r * 0.030, r * 0.030);
+        ctx.DrawEllipse(Metal(Color.Parse("#c9a76a"), Color.Parse("#5d4526")), null, pivot, r * 0.020, r * 0.020);
+        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#f6e9cf"), 0.55), null, pivot + new Point(-r * 0.006, -r * 0.007), r * 0.006, r * 0.005);
+
+        // 臂管：细长的钢制圆管，暗底、钢中调、偏上一道镜面高光、下沿一道暗线
         var nx = -Math.Sin(armAngle);
         var ny = Math.Cos(armAngle);
-        var armW = r * 0.036;
-        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#0d0f11"), 0.55), armW * 1.22) { LineCap = PenLineCap.Round }, pivot, stylus);
-        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#33383c")), armW) { LineCap = PenLineCap.Round }, pivot, stylus);
-        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#6b7176")), armW * 0.62) { LineCap = PenLineCap.Round },
-            pivot + new Point(nx * armW * 0.16, ny * armW * 0.16), stylus + new Point(nx * armW * 0.16, ny * armW * 0.16));
-        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#c3c9cd"), 0.85), armW * 0.20) { LineCap = PenLineCap.Round },
-            pivot + new Point(nx * armW * 0.24, ny * armW * 0.24), stylus + new Point(nx * armW * 0.24, ny * armW * 0.24));
-        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#08090a"), 0.5), armW * 0.14) { LineCap = PenLineCap.Round },
-            pivot - new Point(nx * armW * 0.30, ny * armW * 0.30), stylus - new Point(nx * armW * 0.30, ny * armW * 0.30));
+        var armW = r * 0.040;
+        var tubeStart = new Point(pivot.X + Math.Cos(armAngle) * r * 0.020, pivot.Y + Math.Sin(armAngle) * r * 0.020);
+        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#050607"), 0.40), armW * 1.45) { LineCap = PenLineCap.Round },
+            tubeStart + new Point(5, 9), stylus + new Point(5, 9));
+        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#101316")), armW * 1.16) { LineCap = PenLineCap.Round }, tubeStart, stylus);
+        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#2b3136")), armW) { LineCap = PenLineCap.Round }, tubeStart, stylus);
+        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#5d666c")), armW * 0.66) { LineCap = PenLineCap.Round },
+            tubeStart + new Point(nx * armW * 0.14, ny * armW * 0.14), stylus + new Point(nx * armW * 0.14, ny * armW * 0.14));
+        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#aeb7be"), 0.75), armW * 0.15) { LineCap = PenLineCap.Round },
+            tubeStart + new Point(nx * armW * 0.26, ny * armW * 0.26), stylus + new Point(nx * armW * 0.26, ny * armW * 0.26));
+        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#040506"), 0.55), armW * 0.20) { LineCap = PenLineCap.Round },
+            tubeStart - new Point(nx * armW * 0.34, ny * armW * 0.34), stylus - new Point(nx * armW * 0.34, ny * armW * 0.34));
 
-        // 唱头：一块斜装的壳，前面挂唱针，侧面一颗黄铜指扣
+        // 管尾的黄铜锁扣，交代臂是插进轴承里的
+        var collarC = new Point(pivot.X + Math.Cos(armAngle) * r * 0.085, pivot.Y + Math.Sin(armAngle) * r * 0.085);
+        ctx.DrawLine(new Pen(new SolidColorBrush(Blend(_skin.Accent, Color.Parse("#f2d8a6"), 0.4)), armW * 1.55) { LineCap = PenLineCap.Flat },
+            new Point(collarC.X - Math.Cos(armAngle) * r * 0.018, collarC.Y - Math.Sin(armAngle) * r * 0.018),
+            new Point(collarC.X + Math.Cos(armAngle) * r * 0.018, collarC.Y + Math.Sin(armAngle) * r * 0.018));
+
+        // 唱头：黑色壳坐在铝托上，侧面一颗黄铜指扣
         var headAngle = armAngle + 0.34;
         var headCenter = new Point(stylus.X - Math.Cos(armAngle) * r * 0.062, stylus.Y - Math.Sin(armAngle) * r * 0.062);
-        var shell = Quad(headCenter, headAngle, r * 0.044, r * 0.072);
-        ctx.DrawGeometry(new SolidColorBrush(Color.Parse("#000000"), 0.35), null, Poly(Offset(shell, 4, 6)));
-        ctx.DrawGeometry(Metal(Color.Parse("#7d8388"), Color.Parse("#2b3033")),
-            new Pen(new SolidColorBrush(Color.Parse("#0b0c0d"), 0.85), 1.2), Poly(shell));
+        var shell = Quad(headCenter, headAngle, r * 0.046, r * 0.070);
+        ctx.DrawGeometry(new SolidColorBrush(Color.Parse("#000000"), 0.34), null, Poly(Offset(shell, 4, 6)));
+        ctx.DrawGeometry(Metal(Color.Parse("#dfe5ea"), Color.Parse("#4c545a")),
+            new Pen(new SolidColorBrush(Color.Parse("#0b0c0d"), 0.8), 1.2), Poly(shell));
 
-        var cartCenter = new Point(headCenter.X + Math.Cos(headAngle) * r * 0.008, headCenter.Y + Math.Sin(headAngle) * r * 0.008);
-        var cart = Quad(cartCenter, headAngle, r * 0.032, r * 0.050);
-        ctx.DrawGeometry(new SolidColorBrush(Color.Parse("#191512")), null, Poly(cart));
-        ctx.DrawGeometry(null, new Pen(new SolidColorBrush(Color.Parse("#5a5147"), 0.6), 1), Poly(cart));
+        var cartCenter = new Point(headCenter.X + Math.Cos(headAngle) * r * 0.006, headCenter.Y + Math.Sin(headAngle) * r * 0.006);
+        var cart = Quad(cartCenter, headAngle, r * 0.033, r * 0.048);
+        ctx.DrawGeometry(new SolidColorBrush(Color.Parse("#15110d")), null, Poly(cart));
+        ctx.DrawGeometry(null, new Pen(new SolidColorBrush(Color.Parse("#6c5f4c"), 0.55), 1), Poly(cart));
         foreach (var screw in cart)
         {
-            ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#b8b2a6"), 0.85), null, screw, r * 0.005, r * 0.005);
+            ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#cfc7b6"), 0.9), null, screw, r * 0.0055, r * 0.0055);
         }
 
-        var lift = Quad(new Point(headCenter.X - Math.Sin(headAngle) * r * 0.055, headCenter.Y + Math.Cos(headAngle) * r * 0.055),
+        var lift = Quad(new Point(headCenter.X - Math.Sin(headAngle) * r * 0.056, headCenter.Y + Math.Cos(headAngle) * r * 0.056),
             headAngle, r * 0.005, r * 0.020);
         ctx.DrawGeometry(new SolidColorBrush(Blend(_skin.Accent, Color.Parse("#f2d9a4"), 0.45)), null, Poly(lift));
 
