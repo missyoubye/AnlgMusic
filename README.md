@@ -1,71 +1,89 @@
-# ANLG MUSIC · ANLG MUSIC
+# ANLG MUSIC
 
-一台同时存在于桌面、手机和浏览器里的拟物音乐播放器。形态是一台开盘录音机：木壳、铝面板、两个走带的卷盘、一块指针 VU 表。
+一台同时活在桌面、手机里的拟物黑胶播放器。木壳、黄铜盘沿、九寸唱臂、唱片资料柜，
+材质沿用漆音（LacquerMusic）那套实拍素材；解码与输出是真的，不是动画。
 
-和漆音（LacquerMusic）没有关系——不同仓库、不同形态、不同技术栈。漆音走黑胶路线，ANLG MUSIC走带式介质路线。
+和漆音是两个仓库：漆音是 Tauri + 前端，ANLG MUSIC 是 Avalonia + C#，单仓库多端。
+
+## 下载体验
+
+| 平台 | 包 | 说明 |
+| --- | --- | --- |
+| Windows x64 | [anlgmusic-win-x64.zip](https://github.com/missyoubye/AnlgMusic/releases/download/win-latest/anlgmusic-win-x64.zip) | 解压双击 `AnlgMusic.Desktop.exe`，自带三条示例音轨 |
+| Android | [anlgmusic.apk](https://github.com/missyoubye/AnlgMusic/releases/download/android-latest/anlgmusic.apk) | 侧载安装，示例音轨打在包内，首次启动释放到私有目录 |
+
+两个包都由 GitHub Actions 在每次推送 main 时重建，发布页分别是
+[win-latest](https://github.com/missyoubye/AnlgMusic/releases/tag/win-latest) 与
+[android-latest](https://github.com/missyoubye/AnlgMusic/releases/tag/android-latest)。
+
+想听自己的歌：把 wav / mp3 放进 `%USERPROFILE%\Music\ANLG Music`，或设环境变量
+`ANLGMUSIC_DIR` 指向任意目录，重启即扫描。
 
 ## 现在能跑什么
 
-- 桌面端可编译运行，界面是 Avalonia 自绘的整块拟物面板，三套皮肤（深胡桃 / 石墨黑 / 雪花砂）按 `T` 键或改 `DeckView.Skin` 切换。
-- 交互已连通：传输键、曲库点选、进度拖动、红心收藏、键盘（空格 / 左右 / 上下）。
-- 播放状态机、变更日志（oplog）、CRDT 曲库合并都在 `Engrave.Core` 里跑，界面只是它的投影。
-- 音频引擎有两套实现：Windows 上的 NAudio，以及其他平台的模拟引擎；接口一致，接真解码器时不用改上层。
-- 无头截图器 `tools/Engrave.Capture` 用 Avalonia 自己的 Skia 渲染管线出图，不依赖窗口系统，CI 里能跑。
+- 桌面端可编译运行，Avalonia 自绘整块拟物面板，三套皮肤（深胡桃 / 石墨黑 / 雪花砂）按 `T` 键切换。
+- 三段布局：左侧正在播放与传输键、中间专辑曲目列、右侧唱盘与唱臂；平板、手机各一套坐标。
+- 唱片资料柜从机身左侧横向抽出，入口是左上角圆形三横线按钮；Inside 是三层错位封套、专辑信息与曲目列。
+- 真解码真输出：WAV（8/16/24/32 位整数、float32/64、EXTENSIBLE）与 MP3 全部输出交错 float，
+  位置来自输出端点的播放头，不再由定时器估算。
+- 播放状态机、变更日志（oplog）、CRDT 曲库合并在 `AnlgMusic.Core` 里跑，界面只是它的投影。
 
 ## 技术栈
 
 | 层 | 选型 |
 |---|---|
-| 外壳 | Avalonia 11.3 + .NET 8 |
+| 外壳 | Avalonia 11.3 + .NET 8，单仓库多端 |
 | 渲染 | Windows AngleEgl / X11 Vulkan / macOS Metal，逐级回退到软渲染 |
-| 界面 | 单 Control 自绘（`DeckView`），固定 1440×900 设计坐标 + Viewbox 等比缩放 |
-| 音频 | NAudio（Windows）/ 平台原生（Android、iOS）/ 模拟引擎（开发期） |
+| 界面 | 单 Control 自绘（`DeckView`），1440×900 设计坐标 + 等比缩放 |
+| 音频 | NAudio（Windows）/ Oboe 或 AudioTrack（Android）/ AVAudioEngine（iOS） |
 | 数据 | oplog 为唯一真源，SQLite 落盘，LWW 合并 |
-| 同步 | 自建 `sync-server`，AES-GCM 信封，服务端只见密文 |
-
 
 ## 唱盘与唱片抽屉
 
-唱臂按九寸臂的比例布置：支点在盘心右后方 1.4 倍盘半径处，臂长 0.98 倍盘半径，针尖由两圆求交落在唱片沟槽上，随播放进度从外圈（0.78 盘半径）走到标签边（0.42 盘半径）。臂管由深灰底层、金属中调、偏上高光和下沿暗线四道叠成，配重、轴承座（带滚花与黄铜轴帽）、唱头壳、唱针各自独立绘制。
+唱臂按九寸臂的比例布置：支点在盘心右后方 1.4 倍盘半径处，臂长 0.98 倍盘半径，
+针尖由两圆求交落在唱片沟槽上，随播放进度从外圈（0.78 盘半径）走到标签边（0.42 盘半径）。
+臂管由深灰底层、金属中调、偏上高光和下沿暗线四道叠成，配重、轴承座（带滚花与黄铜轴帽）、
+唱头壳、唱针各自独立绘制。
 
-机身左上角是一枚圆形三横线按钮；抽屉从机身左侧横向抽出，由返回键或点击面板外区域收起
+机身左上角是圆形三横线按钮；抽屉从机身左侧横向抽出，由返回键或点击面板外区域收起。
 
 ## 目录
 
 ```
 src/
-  Engrave.Core/      曲库、队列、播放状态、oplog、同步协议、平台接口
-  Engrave.App/       共享 UI（DeckView）、皮肤、音频引擎
-  Engrave.Desktop/   桌面启动入口
-  Engrave.Android/   MainActivity + 前台服务 + MediaSession
-  Engrave.iOS/       AppDelegate + Info.plist（后台音频）
-  Engrave.Browser/   WebAssembly 入口
+  AnlgMusic.Core/      曲库、队列、播放状态、oplog、同步协议、平台接口、真解码
+  AnlgMusic.App/       共享 UI（DeckView）、皮肤、材质、引擎工厂与 NAudio 输出
+  AnlgMusic.Desktop/   桌面启动入口
+  AnlgMusic.Android/   MainActivity、前台服务、MediaSession、Oboe/AudioTrack 输出
+  AnlgMusic.iOS/       AppDelegate、Info.plist、AVAudioEngine 输出
 tools/
-  Engrave.Capture/   无头截图器
-docs/               方案、截图
+  AnlgMusic.Capture/   无头截图器，出三套皮肤与抽屉图
+  AnlgMusic.AudioProbe/ 解码自检，出帧数、峰值、定位误差
+docs/                  截图与方案
 ```
 
 ## 跑起来
 
 ```bash
 # 桌面
-dotnet run --project src/Engrave.Desktop
+dotnet run --project src/AnlgMusic.Desktop
 
-# 三套皮肤截图
-dotnet run --project tools/Engrave.Capture -- ./docs/screenshots
+# 截图（不需要窗口系统）
+dotnet run --project tools/AnlgMusic.Capture -- ./docs/screenshots
+
+# 安卓出包
+dotnet workload install android
+dotnet publish src/AnlgMusic.Android -c Release -f net8.0-android34.0 -p:AndroidPackageFormat=apk
 ```
 
-移动端需要先装工作负载，并且 iOS 只能在 Mac 上出包：
-
-```bash
-dotnet workload install android wasm-tools
-dotnet publish src/Engrave.Android -c Release -r android-arm64
-dotnet publish src/Engrave.Browser  -c Release
-```
+iOS 只能在 Mac 上出包：`dotnet publish src/AnlgMusic.iOS -c Release -r ios-arm64`，
+`Info.plist` 已配 `UIBackgroundModes=audio`，签好证书即可上架。
 
 ## 还没做
 
-真解码与音频输出（Android 侧用 Oboe、iOS 侧用 AVAudioEngine）、Subsonic/WebDAV 音源、同步服务端、设备配对界面、以及跨端接管的手势。
+iOS 工程尚未在真机编译过（需要 Mac + Xcode）；Oboe 原生桥需要在带 NDK 的环境里编一次
+`liboboe_bridge.so`，没编时自动走 AudioTrack；Subsonic/WebDAV 音源、同步服务端、
+设备配对界面、唱片上的放射状歌词（需要 LRC）都还没接。
 
 ## 音频链路
 
