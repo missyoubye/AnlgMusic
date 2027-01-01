@@ -57,7 +57,7 @@ public sealed class HeadlessSink : IAudioSink
     public int SampleRate { get; private set; } = 48000;
     public int Channels { get; private set; } = 2;
     public bool IsRunning { get; private set; }
-    public long BufferedFrames => IsRunning && !_paused ? 0 : 0;
+    public long BufferedFrames => 0;
 
     public long FramesWritten => _framesWritten;
 

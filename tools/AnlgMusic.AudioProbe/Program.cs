@@ -8,6 +8,52 @@ using AnlgMusic.Core.Library;
 // 用法：dotnet run --project tools/AnlgMusic.AudioProbe -- <文件或目录…>
 
 var inputs = args.Length > 0 ? args.Where(File.Exists).ToArray() : Array.Empty<string>();
+
+static double SeekError(string path, double seconds)
+{
+    using var direct = IAudioSource.Open(path);
+    using var sequential = IAudioSource.Open(path);
+    if (direct is null || sequential is null)
+    {
+        return -1;
+    }
+
+    var frame = (long)(seconds * direct.SampleRate);
+    direct.Seek(frame);
+
+    var skip = new float[4096];
+    long walked = 0;
+    while (walked < frame)
+    {
+        var want = (int)Math.Min(skip.Length, (frame - walked) * Math.Max(1, sequential.Channels));
+        var read = sequential.Read(skip, 0, want);
+        if (read <= 0)
+        {
+            return -1;
+        }
+
+        walked += read / Math.Max(1, sequential.Channels);
+    }
+
+    var left = new float[4000];
+    var right = new float[4000];
+    var a = direct.Read(left, 0, left.Length);
+    var b = sequential.Read(right, 0, right.Length);
+    var count = Math.Min(a, b);
+    if (count <= 0)
+    {
+        return -1;
+    }
+
+    double diff = 0, energy = 0;
+    for (var i = 0; i < count; i++)
+    {
+        diff += Math.Abs(left[i] - right[i]);
+        energy += Math.Abs(right[i]);
+    }
+
+    return energy > 0 ? diff / energy : -1;
+}
 if (inputs.Length == 0)
 {
     Console.WriteLine("没给可读文件，先按 0 退出");
@@ -89,6 +135,33 @@ engine.Seek(TimeSpan.FromSeconds(2));
 engine.Play();
 Thread.Sleep(300);
 Console.WriteLine($"  定位到 2.00s 后继续播放：{engine.Position.TotalSeconds:0.00}s");
+
+// 定位精度：从 1.5s 处定位 vs 从头顺序读到 1.5s，比较后续样本的相对误差
+Console.WriteLine();
+Console.WriteLine("定位精度（相对误差，越小越好）：");
+foreach (var path in inputs)
+{
+    var error = SeekError(path, 1.5);
+    Console.WriteLine($"  {Path.GetFileName(path),-24}{(error < 0 ? "不支持定位" : error.ToString("0.0000"))}");
+}
+
+// 自然播完：定位到结尾，看是否自动下一首
+if (inputs.Length > 0)
+{
+    using var autoSink = new HeadlessSink();
+    using var autoEngine = new PcmAudioEngine(autoSink);
+    var two = inputs.Take(2).ToArray();
+    using var autoSession = new PlayerSession("probe-auto", autoEngine,
+        two.Select(Path.GetFileName).Select((name, i) => new AnlgMusic.Core.Models.Track(
+            $"auto-{i}", Path.GetFileNameWithoutExtension(name), "probe", "probe",
+            (int)(IAudioSource.Open(two[i])?.Duration.TotalMilliseconds ?? 3000), null, two[i])));
+    autoSession.Select(0, autoPlay: true);
+    autoSession.Engine.Seek(TimeSpan.FromSeconds(2.9));
+    autoSession.Engine.Play();
+    Thread.Sleep(900);
+    Console.WriteLine();
+    Console.WriteLine($"播完自动下一首：当前 {autoSession.Current?.Title}（索引 {autoSession.CurrentIndex}），播放中 {autoSession.IsPlaying}");
+}
 
 // 会话级：本地目录 → 曲库 → 选中 → 播放，走的是和桌面完全一样的路径
 var folder = args.FirstOrDefault(a => Directory.Exists(a));

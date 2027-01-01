@@ -134,6 +134,7 @@ public sealed class PcmAudioEngine : IAudioEngine
             return;
         }
 
+        // 先停泵再取位置，避免最后一块把位置多推一格
         _frozen = Position;
         _paused = true;
         _sink.Pause();
