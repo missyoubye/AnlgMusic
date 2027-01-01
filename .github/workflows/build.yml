@@ -90,7 +90,7 @@ jobs:
       - name: Publish
         run: >
           dotnet publish src/AnlgMusic.Android/AnlgMusic.Android.csproj
-          -c Release -f net8.0-android -p:AndroidPackageFormat=apk
+          -c Release -f net8.0-android34.0 -p:AndroidPackageFormat=apk
           -o publish/android
       - uses: actions/upload-artifact@v4
         with:
