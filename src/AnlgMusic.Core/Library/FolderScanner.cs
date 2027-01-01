@@ -11,8 +11,13 @@ namespace AnlgMusic.Core.Library;
 public sealed class FolderScanner : IMusicSource
 {
     private readonly string _root;
+    private readonly string? _albumName;
 
-    public FolderScanner(string root) => _root = root;
+    public FolderScanner(string root, string? albumName = null)
+    {
+        _root = root;
+        _albumName = albumName;
+    }
 
     public string Id => "folder";
     public string DisplayName => Path.GetFileName(_root.TrimEnd(Path.DirectorySeparatorChar));
@@ -46,7 +51,7 @@ public sealed class FolderScanner : IMusicSource
             }
 
             var title = Path.GetFileNameWithoutExtension(path);
-            var album = Path.GetFileName(Path.GetDirectoryName(path)) ?? DisplayName;
+            var album = _albumName ?? Path.GetFileName(Path.GetDirectoryName(path)) ?? DisplayName;
             yield return new Track(
                 Id: Op.Fingerprint(path),
                 Title: title,

@@ -19,4 +19,9 @@
     <ProjectReference Include="..\AnlgMusic.App\AnlgMusic.App.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\..\demo\**\*.wav" Link="demo\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

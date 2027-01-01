@@ -1,0 +1,98 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '*.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish
+        run: >
+          dotnet publish src/AnlgMusic.Desktop/AnlgMusic.Desktop.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:PublishReadyToRun=false -p:DebugType=none
+          -o publish/win-x64
+
+      - name: Pack
+        shell: pwsh
+        run: Compress-Archive -Path publish/win-x64/* -DestinationPath anlgmusic-win-x64.zip -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anlgmusic-win-x64
+          path: anlgmusic-win-x64.zip
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: win-latest
+          name: ANLG MUSIC · Windows 预览包
+          prerelease: true
+          files: anlgmusic-win-x64.zip
+          body: |
+            解压后双击 `AnlgMusic.Desktop.exe` 即可运行，自带三条示例音轨。
+
+            想听自己的歌：把 wav / mp3 放进 `%USERPROFILE%\Music\ANLG Music`，
+            或者设环境变量 `ANLGMUSIC_DIR` 指向任意目录，重启即会扫描。
+
+            当前能听的：WAV（8/16/24/32 位整数、float32/64）、MP3。
+            唱针、抽屉、三段布局都是可点的；歌词扇面尚未接入。
+
+  linux:
+    name: Linux x64
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publish
+        run: >
+          dotnet publish src/AnlgMusic.Desktop/AnlgMusic.Desktop.csproj
+          -c Release -r linux-x64 --self-contained true
+          -p:DebugType=none -o publish/linux-x64
+      - name: Pack
+        run: (cd publish && tar czf ../anlgmusic-linux-x64.tar.gz linux-x64)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anlgmusic-linux-x64
+          path: anlgmusic-linux-x64.tar.gz
+
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install workload
+        run: dotnet workload install android
+      - name: Publish
+        run: >
+          dotnet publish src/AnlgMusic.Android/AnlgMusic.Android.csproj
+          -c Release -f net8.0-android -p:AndroidPackageFormat=apk
+          -o publish/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anlgmusic-android
+          path: publish/android/**/*.apk
