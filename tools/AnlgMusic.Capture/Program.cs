@@ -45,7 +45,11 @@ internal static class Program
             (DeckLayout.Phone, DeckSkin.Walnut, "phone-深胡桃"),
             (DeckLayout.Desk, DeckSkin.Walnut, "desk-深胡桃-抽屉打开"),
             (DeckLayout.Desk, DeckSkin.Walnut, "desk-深胡桃-均衡浮层"),
-            (DeckLayout.Desk, DeckSkin.Walnut, "desk-深胡桃-波形")
+            (DeckLayout.Desk, DeckSkin.Walnut, "desk-深胡桃-波形"),
+            (DeckLayout.Desk, DeckSkin.Walnut, "desk-深胡桃-唱片柜"),
+            (DeckLayout.Tablet, DeckSkin.Walnut, "tablet-深胡桃-播放列表"),
+            (DeckLayout.Phone, DeckSkin.Walnut, "phone-深胡桃-播放列表"),
+            (DeckLayout.Phone, DeckSkin.Walnut, "phone-深胡桃-唱片柜")
         };
 
         foreach (var shot in shots)
@@ -56,7 +60,11 @@ internal static class Program
 
             var deck = window.DeckControl!;
             deck.Skin = shot.Skin;
-            if (shot.Name.Contains("抽屉"))
+            if (shot.Name.Contains("唱片柜"))
+            {
+                deck.SetShelf(true);
+            }
+            else if (shot.Name.Contains("抽屉") || shot.Name.Contains("播放列表"))
             {
                 deck.SetDrawer(true);
             }

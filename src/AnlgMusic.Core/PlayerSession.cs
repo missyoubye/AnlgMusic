@@ -261,6 +261,42 @@ public sealed class PlayerSession : IDisposable
         StateChanged?.Invoke();
     }
 
+    /// <summary>
+    /// 把某一首从播放列表移出：写一条 PlaylistRemoved，移除的是当前曲就顺位接上。
+    /// </summary>
+    public void RemoveAt(int index)
+    {
+        var playlist = Library.Playlist;
+        if (index < 0 || index >= playlist.Count)
+        {
+            return;
+        }
+
+        var track = playlist[index];
+        if (playlist.Count == 1)
+        {
+            Engine.Pause();
+            Write(OpKind.PlaylistRemoved, track.Id, null);
+            _index = -1;
+            StateChanged?.Invoke();
+            return;
+        }
+
+        if (index < _index)
+        {
+            _index--;
+        }
+
+        Write(OpKind.PlaylistRemoved, track.Id, null);
+        if (index == _index || _index >= Library.Playlist.Count)
+        {
+            Select(Math.Clamp(index, 0, Library.Playlist.Count - 1));
+            return;
+        }
+
+        StateChanged?.Invoke();
+    }
+
     public void ToggleFavorite()
     {
         var current = Current;

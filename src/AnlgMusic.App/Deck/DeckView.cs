@@ -36,24 +36,23 @@ public sealed class DeckMetrics
     public required double KeyGap { get; init; }
     public required Rect List { get; init; }
     public required int Rows { get; init; }
-    public required Rect Devices { get; init; }
     public required Rect NamePlate { get; init; }
     public required Point BrandAnchor { get; init; }
     public required Point HeaderButton { get; init; }
     public required Rect Drawer { get; init; }
     public required double HeaderButtonRadius { get; init; }
-    public required Point ChipAnchor { get; init; }
     public required double TextScale { get; init; }
 
-    // 控制区：两颗方形小钮、均衡旋钮、三个拨动开关、三个圆钮、竖直音量推子。
+    // 控制区：点阵歌名屏、两颗方形小钮、均衡旋钮、三个小圆钮开关、三个功能圆钮、竖直音量推子。
     // 小屏放不下时就留空（Rect 宽高为 0），绘制侧按 0 跳过。
+    public Rect Led { get; init; }
     public Point MiniButtonA { get; init; }
     public Point MiniButtonB { get; init; }
     public double MiniButtonSize { get; init; } = 44;
     public Point KnobCenter { get; init; }
     public double KnobRadius { get; init; }
-    public Rect SwitchStack { get; init; }
-    public double SwitchUnitHeight { get; init; } = 44;
+    public Point[] Toggles { get; init; } = Array.Empty<Point>();
+    public double ToggleRadius { get; init; } = 24;
     public Point[] RoundButtons { get; init; } = Array.Empty<Point>();
     public double RoundButtonRadius { get; init; }
     public Rect Fader { get; init; }
@@ -63,109 +62,103 @@ public sealed class DeckMetrics
         Width = 1440,
         Height = 900,
         Chassis = new Rect(70, 60, 1300, 780),
-        PlatterCenter = new Point(1000, 344),
-        PlatterRadius = 252,
-        ArmPivot = new Point(1291, 206),
-        Now = new Rect(130, 148, 390, 132),
-        Seek = new Rect(130, 296, 390, 12),
-        Keys = new Rect(130, 320, 390, 74),
-        KeyWidth = 122,
-        KeyHeight = 74,
-        KeyGap = 12,
-        List = new Rect(130, 410, 390, 370),
-        Rows = 7,
-        Devices = new Rect(748, 616, 402, 148),
-        NamePlate = new Rect(748, 782, 300, 44),
+        PlatterCenter = new Point(460, 420),
+        PlatterRadius = 300,
+        ArmPivot = new Point(838, 288),
+        Now = default,
+        Seek = new Rect(952, 604, 320, 12),
+        Keys = new Rect(952, 510, 320, 70),
+        KeyWidth = 100,
+        KeyHeight = 70,
+        KeyGap = 10,
+        List = default,
+        Rows = 0,
+        NamePlate = new Rect(952, 764, 300, 44),
         BrandAnchor = new Point(206, 82),
         HeaderButton = new Point(140, 104),
         HeaderButtonRadius = 26,
-        Drawer = new Rect(70, 60, 620, 780),
-        ChipAnchor = new Point(1340, 92),
+        Drawer = new Rect(70, 60, 640, 780),
         TextScale = 1.0,
-        MiniButtonA = new Point(546, 166),
-        MiniButtonB = new Point(600, 166),
+        Led = new Rect(944, 100, 258, 88),
+        MiniButtonA = new Point(1240, 106),
+        MiniButtonB = new Point(1290, 106),
         MiniButtonSize = 44,
-        KnobCenter = new Point(596, 296),
-        KnobRadius = 58,
-        SwitchStack = new Rect(534, 384, 196, 128),
-        SwitchUnitHeight = 40,
-        RoundButtons = new[] { new Point(566, 548), new Point(626, 548), new Point(686, 548) },
-        RoundButtonRadius = 27,
-        Fader = new Rect(1304, 330, 16, 330)
+        KnobCenter = new Point(1078, 320),
+        KnobRadius = 64,
+        Toggles = new[] { new Point(1000, 452), new Point(1074, 452), new Point(1148, 452) },
+        ToggleRadius = 24,
+        RoundButtons = new[] { new Point(1004, 660), new Point(1076, 660), new Point(1148, 660) },
+        RoundButtonRadius = 28,
+        Fader = new Rect(1326, 300, 14, 340)
     };
-
     public static readonly DeckMetrics Tablet = new()
     {
         Width = 1024,
         Height = 768,
         Chassis = new Rect(36, 36, 952, 696),
-        PlatterCenter = new Point(500, 258),
-        PlatterRadius = 178,
-        ArmPivot = new Point(700, 146),
-        Now = new Rect(90, 464, 500, 100),
-        Seek = new Rect(90, 572, 500, 12),
-        Keys = new Rect(90, 602, 460, 58),
-        KeyWidth = 146,
-        KeyHeight = 58,
-        KeyGap = 11,
-        List = new Rect(618, 456, 330, 210),
-        Rows = 5,
-        Devices = default,
-        NamePlate = new Rect(90, 682, 260, 40),
+        PlatterCenter = new Point(330, 336),
+        PlatterRadius = 200,
+        ArmPivot = new Point(615, 235),
+        Now = default,
+        Seek = new Rect(648, 400, 284, 10),
+        Keys = new Rect(648, 336, 284, 52),
+        KeyWidth = 88,
+        KeyHeight = 52,
+        KeyGap = 10,
+        List = new Rect(90, 584, 540, 120),
+        Rows = 2,
+        NamePlate = new Rect(648, 660, 240, 40),
         BrandAnchor = new Point(152, 54),
         HeaderButton = new Point(96, 78),
         HeaderButtonRadius = 23,
-        Drawer = new Rect(36, 36, 520, 696),
-        ChipAnchor = new Point(956, 62),
+        Drawer = new Rect(36, 36, 560, 696),
         TextScale = 0.92,
-        MiniButtonA = new Point(752, 96),
-        MiniButtonB = new Point(806, 96),
-        MiniButtonSize = 36,
-        KnobCenter = new Point(802, 180),
-        KnobRadius = 42,
-        SwitchStack = new Rect(740, 252, 180, 120),
-        SwitchUnitHeight = 38,
-        RoundButtons = new[] { new Point(774, 400), new Point(830, 400), new Point(886, 400) },
+        Led = new Rect(648, 88, 232, 66),
+        MiniButtonA = new Point(900, 88),
+        MiniButtonB = new Point(900, 130),
+        MiniButtonSize = 32,
+        KnobCenter = new Point(752, 214),
+        KnobRadius = 40,
+        Toggles = new[] { new Point(682, 296), new Point(744, 296), new Point(806, 296) },
+        ToggleRadius = 18,
+        RoundButtons = new[] { new Point(682, 452), new Point(744, 452), new Point(806, 452) },
         RoundButtonRadius = 20,
-        Fader = new Rect(952, 120, 12, 240)
+        Fader = new Rect(944, 190, 12, 230)
     };
-
     public static readonly DeckMetrics Phone = new()
     {
         Width = 390,
         Height = 844,
         Chassis = new Rect(10, 10, 370, 824),
-        PlatterCenter = new Point(168, 186),
+        PlatterCenter = new Point(150, 180),
         PlatterRadius = 112,
-        ArmPivot = new Point(282, 92),
-        Now = new Rect(26, 710, 338, 74),
-        Seek = new Rect(26, 692, 338, 10),
-        Keys = new Rect(26, 624, 322, 60),
-        KeyWidth = 102,
-        KeyHeight = 60,
-        KeyGap = 8,
+        ArmPivot = new Point(298, 124),
+        Now = default,
+        Seek = new Rect(24, 664, 342, 10),
+        Keys = new Rect(24, 584, 342, 62),
+        KeyWidth = 108,
+        KeyHeight = 62,
+        KeyGap = 9,
         List = default,
         Rows = 0,
-        Devices = default,
-        NamePlate = default,
-        BrandAnchor = new Point(88, 32),
-        HeaderButton = new Point(48, 52),
+        NamePlate = new Rect(24, 784, 342, 34),
+        BrandAnchor = new Point(88, 30),
+        HeaderButton = new Point(44, 50),
         HeaderButtonRadius = 19,
-        Drawer = new Rect(10, 10, 336, 824),
-        ChipAnchor = new Point(362, 44),
+        Drawer = new Rect(0, 0, 390, 844),
         TextScale = 0.86,
-        MiniButtonA = new Point(186, 320),
-        MiniButtonB = new Point(228, 320),
+        Led = new Rect(24, 300, 246, 68),
+        MiniButtonA = new Point(300, 26),
+        MiniButtonB = new Point(344, 26),
         MiniButtonSize = 34,
-        KnobCenter = new Point(78, 344),
-        KnobRadius = 42,
-        SwitchStack = new Rect(30, 416, 300, 128),
-        SwitchUnitHeight = 40,
-        RoundButtons = new[] { new Point(66, 586), new Point(158, 586), new Point(250, 586) },
-        RoundButtonRadius = 24,
-        Fader = new Rect(352, 300, 12, 230)
+        KnobCenter = new Point(100, 446),
+        KnobRadius = 46,
+        Toggles = new[] { new Point(82, 536), new Point(162, 536), new Point(242, 536) },
+        ToggleRadius = 22,
+        RoundButtons = new[] { new Point(70, 730), new Point(165, 730), new Point(260, 730) },
+        RoundButtonRadius = 26,
+        Fader = new Rect(352, 300, 12, 250)
     };
-
     public static DeckMetrics For(DeckLayout layout) => layout switch
     {
         DeckLayout.Tablet => Tablet,
@@ -195,14 +188,12 @@ public sealed partial class DeckView : Control
     private DeckSkin _skin = DeckSkin.Walnut;
     private double _platterAngle;
     private double _needle;
-    private double _drawer;
-    private bool _drawerOpen;
-    private Rect _drawerBack;
-    private Rect _drawerSleeve;
-    private Rect[] _drawerButtons = Array.Empty<Rect>();
-    private readonly List<(Rect Row, int Index)> _drawerRows = new();
+    private double _panelT;
+    private bool _playlistOpen;
+    private Rect _panelBack;
+    private Rect _panelSleeve;
+    private Rect[] _panelButtons = Array.Empty<Rect>();
     private int _listScroll;
-    private Point _heartCenter;
     private DateTime _lastReport = DateTime.UtcNow;
 
     public DeckView(PlayerSession session, DeckLayout layout = DeckLayout.Desk)
@@ -234,8 +225,21 @@ public sealed partial class DeckView : Control
 
     public void SetDrawer(bool open)
     {
-        _drawerOpen = open;
-        _drawer = open ? 1 : 0;
+        _playlistOpen = open;
+        _panelT = open ? 1 : 0;
+        InvalidateVisual();
+    }
+
+    /// <summary>出图用：直接摆到唱片柜展开的样子。</summary>
+    public void SetShelf(bool open)
+    {
+        _shelfOpen = open;
+        if (open)
+        {
+            _playlistOpen = true;
+            _panelT = 1;
+        }
+
         InvalidateVisual();
     }
 
@@ -259,7 +263,7 @@ public sealed partial class DeckView : Control
         var level = playing ? _session.Engine.Level(0) : 0.02;
         _platterAngle += playing ? 1.4 : 0;
         _needle += (level - _needle) * 0.18;
-        _drawer += ((_drawerOpen ? 1 : 0) - _drawer) * 0.20;
+        _panelT += ((_playlistOpen ? 1 : 0) - _panelT) * 0.20;
         PushWaveSample(playing ? _session.Engine.Level(3) : 0);
 
         if (DateTime.UtcNow - _lastReport > TimeSpan.FromSeconds(2))
@@ -283,15 +287,15 @@ public sealed partial class DeckView : Control
         DrawHeaderButton(ctx);
         DrawPlatter(ctx);
         DrawTonearm(ctx);
-        DrawNowPlaying(ctx);
+        DrawLed(ctx);
         DrawSeek(ctx);
         DrawKeys(ctx);
         DrawControls(ctx);
         DrawList(ctx);
-        DrawDevices(ctx);
         DrawNamePlate(ctx);
         DrawEqPanel(ctx);
-        DrawDrawer(ctx);
+        DrawPlaylist(ctx);
+        DrawShelf(ctx);
     }
 
     // ───────────────────────────── 底 ─────────────────────────────
@@ -392,21 +396,6 @@ public sealed partial class DeckView : Control
         ctx.DrawText(T("ANLG MUSIC", 18 * s, A(_skin.Ink, 0.95), FontWeight.SemiBold), _m.BrandAnchor);
         ctx.DrawText(T("M U L T I - D E C K   ·   A N A L O G", 7.5 * s, A(_skin.InkMuted, 0.90)),
             _m.BrandAnchor + new Point(1, 24 * s));
-
-        var chipText = T(Layout == DeckLayout.Phone ? "3 台" : "3 台设备在线", 9.5 * s, A(_skin.Ink, 0.90));
-        var width = chipText.Width + 28 * s;
-        var rect = new Rect(_m.ChipAnchor.X - width, _m.ChipAnchor.Y - 12 * s, width, 23 * s);
-        ctx.DrawRectangle(new SolidColorBrush(Color.Parse("#000000"), 0.32),
-            new Pen(new SolidColorBrush(A(_skin.Ink, 0.14)), 1), rect, 11 * s, 11 * s);
-
-        var led = new Point(rect.X + 11 * s, rect.Center.Y);
-        for (var i = 7; i >= 1; i--)
-        {
-            ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#7ee08a"), 0.06), null, led, i * 0.9 * s, i * 0.9 * s);
-        }
-
-        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#8fe89b")), null, led, 2.8 * s, 2.8 * s);
-        ctx.DrawText(chipText, new Point(rect.X + 19 * s, rect.Y + 5.5 * s));
     }
 
     // ──────────────────────────── 唱盘 ────────────────────────────
@@ -580,19 +569,23 @@ public sealed partial class DeckView : Control
         ctx.DrawGeometry(new SolidColorBrush(Color.Parse("#ffffff"), alpha), null, geo);
     }
 
+    // ─────────────────────────── 唱臂 ───────────────────────────
+
+    /// <summary>
+    /// 真九寸臂：有效长度 1.5 个唱片半径，S 形臂管、23° 偏角的唱头、后端配重、
+    /// 轴承座与管尾锁扣。针尖按定长圆与沟槽圆求交，从外圈一路走到内圈。
+    /// </summary>
     private void DrawTonearm(DrawingContext ctx)
     {
         var c = _m.PlatterCenter;
         var r = _m.PlatterRadius;
+        var pivot = _m.ArmPivot;
 
-        // 支点落在盘心右后方，臂长略短于支点到盘心的距离——九寸臂的比例。
-        var pivotAngle = -25 * Math.PI / 180;
-        var pivot = new Point(c.X + Math.Cos(pivotAngle) * r * 1.30, c.Y + Math.Sin(pivotAngle) * r * 1.30);
+        var armLen = r * 1.50;
+        var stylusRadius = r * (0.80 - 0.38 * Progress);
+
+        // 定长臂 + 针尖落在沟槽上：两圆求交，取屏幕下方那个解
         var d = Point.Distance(pivot, c);
-        var armLen = r * 0.98;
-        var stylusRadius = r * (0.78 - 0.36 * Progress);
-
-        // 定长臂 + 针尖落在沟槽上：两圆求交，取屏幕下方那个解，臂才是真的从外圈扫到标签边。
         var ux = (c.X - pivot.X) / d;
         var uy = (c.Y - pivot.Y) / d;
         var a = (armLen * armLen - stylusRadius * stylusRadius + d * d) / (2 * d);
@@ -603,111 +596,187 @@ public sealed partial class DeckView : Control
         var stylus = s1.Y > s2.Y ? s1 : s2;
 
         var armAngle = Math.Atan2(stylus.Y - pivot.Y, stylus.X - pivot.X);
-        var back = new Point(pivot.X - Math.Cos(armAngle) * armLen * 0.15, pivot.Y - Math.Sin(armAngle) * armLen * 0.15);
+        var ax = Math.Cos(armAngle);
+        var ay = Math.Sin(armAngle);
+        var nx = -ay;
+        var ny = ax;
 
-        // 臂与唱头在盘面上的投影
-        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.24), r * 0.05) { LineCap = PenLineCap.Round },
-            pivot + new Point(7, 11), stylus + new Point(7, 11));
-        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#000000"), 0.20), null, stylus + new Point(5, 7), r * 0.085, r * 0.045);
+        // 唱头偏角：真实臂的 23°，唱头轴线不是臂管轴线
+        const double offsetAngle = 0.40;
+        var headAngle = armAngle + offsetAngle;
+        var shellLen = r * 0.135;
+        var shellAngled = new Point(stylus.X - Math.Cos(headAngle) * shellLen, stylus.Y - Math.Sin(headAngle) * shellLen);
 
-        // 支点底座：一块压在木壳上的圆铝板，带车削环与一圈极细黄铜边
-        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#000000"), 0.42), null, pivot + new Point(3, 9), r * 0.160, r * 0.160);
+        // S 形臂管：直段出去，接近唱头处回摆，做成一条平缓的 S
+        var tubeStart = new Point(pivot.X + ax * r * 0.045, pivot.Y + ay * r * 0.045);
+        var bendA = new Point(tubeStart.X + ax * armLen * 0.42 - nx * r * 0.082,
+            tubeStart.Y + ay * armLen * 0.42 - ny * r * 0.082);
+        var bendB = new Point(shellAngled.X - ax * armLen * 0.36 + nx * r * 0.072,
+            shellAngled.Y - ay * armLen * 0.36 + ny * r * 0.072);
+
+        // 盘面上的投影：整条臂连同唱头都要在唱片上留影
+        Geometry Tube(double shiftX, double shiftY, double side)
+        {
+            var offX = shiftX + nx * side;
+            var offY = shiftY + ny * side;
+            var geo = new StreamGeometry();
+            using (var gc = geo.Open())
+            {
+                gc.BeginFigure(tubeStart + new Point(offX, offY), false);
+                gc.CubicBezierTo(
+                    bendA + new Point(offX, offY),
+                    bendB + new Point(offX, offY),
+                    shellAngled + new Point(offX, offY));
+            }
+
+            return geo;
+        }
+
+        var tubeWidth = r * 0.052;
+        ctx.DrawGeometry(null, new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.26), tubeWidth * 1.25)
+        {
+            LineCap = PenLineCap.Round
+        }, Tube(6, 10, 0));
+
+        // 臂管本体：暗底、钢中调、偏上一道镜面高光、下沿一道暗线
+        ctx.DrawGeometry(null, new Pen(new SolidColorBrush(Color.Parse("#0a0c0e"), 0.65), tubeWidth * 1.34)
+        {
+            LineCap = PenLineCap.Round
+        }, Tube(0, 0, 0));
+        ctx.DrawGeometry(null, new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.34), tubeWidth)
+        {
+            LineCap = PenLineCap.Round
+        }, Tube(0, 0, 0));
+        ctx.DrawGeometry(null, new Pen(new SolidColorBrush(Color.Parse("#333a40"), 0.95), tubeWidth * 0.86)
+        {
+            LineCap = PenLineCap.Round
+        }, Tube(0, 0, -tubeWidth * 0.16));
+        ctx.DrawGeometry(null, new Pen(new SolidColorBrush(Color.Parse("#78838b"), 0.55), tubeWidth * 0.34)
+        {
+            LineCap = PenLineCap.Round
+        }, Tube(0, 0, -tubeWidth * 0.26));
+        ctx.DrawGeometry(null, new Pen(new SolidColorBrush(Color.Parse("#cfd8de"), 0.55), Math.Max(0.9, tubeWidth * 0.11))
+        {
+            LineCap = PenLineCap.Round
+        }, Tube(0, 0, -tubeWidth * 0.30));
+        ctx.DrawGeometry(null, new Pen(new SolidColorBrush(Color.Parse("#040507"), 0.55), Math.Max(1, tubeWidth * 0.16))
+        {
+            LineCap = PenLineCap.Round
+        }, Tube(0, 0, tubeWidth * 0.36));
+
+        // 轴承底座：圆铝板 + 车削环 + 一圈极细黄铜边
+        var plateR = r * 0.150;
+        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#000000"), 0.42), null, pivot + new Point(3, 10), plateR, plateR);
         ctx.DrawEllipse(Metal(Color.Parse("#8d9298"), Color.Parse("#22262a")),
-            new Pen(new SolidColorBrush(Color.Parse("#0a0b0c"), 0.55), 1.4), pivot, r * 0.152, r * 0.152);
+            new Pen(new SolidColorBrush(Color.Parse("#0a0b0c"), 0.55), 1.4), pivot, plateR, plateR);
         for (var i = 1; i <= 5; i++)
         {
             ctx.DrawEllipse(null, new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.10 + i * 0.012), 1),
-                pivot, r * 0.152 * i / 6, r * 0.152 * i / 6);
+                pivot, plateR * i / 6, plateR * i / 6);
         }
 
-        ctx.DrawEllipse(null, new Pen(new SolidColorBrush(Blend(_skin.Accent, Color.Parse("#f3ddaa"), 0.5), 0.55), 1.1),
-            pivot, r * 0.112, r * 0.112);
+        ctx.DrawEllipse(null, new Pen(new SolidColorBrush(Blend(_skin.Accent, Color.Parse("#f3ddaa"), 0.5), 0.5), 1.1),
+            pivot, plateR * 0.74, plateR * 0.74);
 
-        // 配重：支点后方的圆柱，末端一块黄铜盖
-        var cw = r * 0.062;
-        var cwBack = new Point(pivot.X - Math.Cos(armAngle) * armLen * 0.24, pivot.Y - Math.Sin(armAngle) * armLen * 0.24);
-        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#0b0d0f"), 0.45), cw * 1.5) { LineCap = PenLineCap.Round },
-            pivot + new Point(3, 7), cwBack + new Point(3, 7));
-        ctx.DrawLine(new Pen(new SolidColorBrush(Darken(_skin.MetalDark, 0.45)), cw * 1.32) { LineCap = PenLineCap.Round }, pivot, cwBack);
-        ctx.DrawLine(new Pen(new SolidColorBrush(_skin.MetalLight), cw) { LineCap = PenLineCap.Round }, pivot, cwBack);
-        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#20262b"), 0.85), cw * 0.55) { LineCap = PenLineCap.Round },
-            pivot + new Point(0, 0), cwBack + new Point(0, 0));
-        var cwHi = new Point(-Math.Sin(armAngle) * cw * 0.30, Math.Cos(armAngle) * cw * 0.30);
-        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#e8eef3"), 0.55), cw * 0.16) { LineCap = PenLineCap.Round },
-            pivot + cwHi, cwBack + cwHi);
-        ctx.DrawEllipse(Metal(Blend(_skin.Accent, Color.Parse("#e9cf9a"), 0.5), _skin.Accent),
-            new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.35), 1), cwBack, cw * 0.60, cw * 0.60);
+        // 配重：管尾的圆柱，末端一块黄铜盖，外加一颗锁紧螺母
+        var backDir = new Point(-ax, -ay);
+        var cwNear = new Point(pivot.X + backDir.X * armLen * 0.20, pivot.Y + backDir.Y * armLen * 0.20);
+        var cwFar = new Point(pivot.X + backDir.X * armLen * 0.30, pivot.Y + backDir.Y * armLen * 0.30);
+        var cwR = r * 0.058;
 
-        // 轴承：黄铜轴座 + 一颗深色轴帽，滚花环压在铝板上
-        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#000000"), 0.40), null, pivot + new Point(1, 5), r * 0.088, r * 0.088);
-        ctx.DrawEllipse(Metal(Blend(_skin.Accent, Color.Parse("#f0d9a6"), 0.35), Darken(_skin.Accent, 0.42)),
-            new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.45), 1), pivot, r * 0.080, r * 0.080);
-        for (var i = 0; i < 36; i++)
+        // 管尾短段：把配重和轴承连起来
+        ctx.DrawGeometry(null, new Pen(new SolidColorBrush(Color.Parse("#161a1d")), tubeWidth * 0.80)
         {
-            var ang = i * Math.PI / 18;
-            ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.16), 1),
-                ArcPoint(pivot, r * 0.058, ang), ArcPoint(pivot, r * 0.078, ang));
+            LineCap = PenLineCap.Round
+        }, Line(pivot, cwFar));
+        ctx.DrawGeometry(null, new Pen(new SolidColorBrush(Blend(_skin.MetalLight, Color.Parse("#ffffff"), 0.15)), tubeWidth * 0.34)
+        {
+            LineCap = PenLineCap.Round
+        }, Line(pivot + new Point(nx * tubeWidth * 0.26, ny * tubeWidth * 0.26),
+            cwFar + new Point(nx * tubeWidth * 0.26, ny * tubeWidth * 0.26)));
+
+        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.45), cwR * 1.5) { LineCap = PenLineCap.Round },
+            cwNear + new Point(3, 8), cwFar + new Point(3, 8));
+        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#0f1214")), cwR * 2.0) { LineCap = PenLineCap.Round }, cwNear, cwFar);
+        ctx.DrawLine(new Pen(new SolidColorBrush(Darken(_skin.MetalDark, 0.30)), cwR * 1.90) { LineCap = PenLineCap.Round }, cwNear, cwFar);
+        ctx.DrawLine(new Pen(new SolidColorBrush(Blend(_skin.MetalLight, Color.Parse("#ffffff"), 0.20)), cwR * 1.15) { LineCap = PenLineCap.Round },
+            cwNear + new Point(nx * cwR * 0.22, ny * cwR * 0.22), cwFar + new Point(nx * cwR * 0.22, ny * cwR * 0.22));
+        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#1b2126"), 0.9), cwR * 0.55) { LineCap = PenLineCap.Round },
+            cwNear, cwFar);
+        ctx.DrawEllipse(Metal(Blend(_skin.Accent, Color.Parse("#e9cf9a"), 0.5), _skin.Accent),
+            new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.35), 1), cwFar, cwR * 0.98, cwR * 0.98);
+
+        // 轴承：黄铜轴座 + 深色轴帽 + 滚花环
+        var hubR = r * 0.082;
+        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#000000"), 0.40), null, pivot + new Point(1, 6), hubR * 1.06, hubR * 1.06);
+        ctx.DrawEllipse(Metal(Blend(_skin.Accent, Color.Parse("#f0d9a6"), 0.35), Darken(_skin.Accent, 0.42)),
+            new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.45), 1), pivot, hubR, hubR);
+        for (var i = 0; i < 40; i++)
+        {
+            var ang = i * Math.PI * 2 / 40;
+            ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.18), 1),
+                ArcPoint(pivot, hubR * 0.66, ang), ArcPoint(pivot, hubR * 0.96, ang));
         }
 
-        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#221a13")), null, pivot, r * 0.030, r * 0.030);
-        ctx.DrawEllipse(Metal(Color.Parse("#c9a76a"), Color.Parse("#5d4526")), null, pivot, r * 0.020, r * 0.020);
-        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#f6e9cf"), 0.55), null, pivot + new Point(-r * 0.006, -r * 0.007), r * 0.006, r * 0.005);
+        ctx.DrawEllipse(null, new Pen(new SolidColorBrush(A(Color.Parse("#fff6de"), 0.30)), 1), pivot, hubR * 0.60, hubR * 0.60);
+        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#221a13")), null, pivot, hubR * 0.34, hubR * 0.34);
+        ctx.DrawEllipse(Metal(Color.Parse("#c9a76a"), Color.Parse("#5d4526")), null, pivot, hubR * 0.22, hubR * 0.22);
+        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#f6e9cf"), 0.55), null,
+            pivot + new Point(-hubR * 0.07, -hubR * 0.08), hubR * 0.07, hubR * 0.06);
 
-        // 臂管：细长的钢制圆管，暗底、钢中调、偏上一道镜面高光、下沿一道暗线
-        var nx = -Math.Sin(armAngle);
-        var ny = Math.Cos(armAngle);
-        var armW = r * 0.040;
-        var tubeStart = new Point(pivot.X + Math.Cos(armAngle) * r * 0.020, pivot.Y + Math.Sin(armAngle) * r * 0.020);
-        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#050607"), 0.40), armW * 1.45) { LineCap = PenLineCap.Round },
-            tubeStart + new Point(5, 9), stylus + new Point(5, 9));
-        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#101316")), armW * 1.16) { LineCap = PenLineCap.Round }, tubeStart, stylus);
-        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#2b3136")), armW) { LineCap = PenLineCap.Round }, tubeStart, stylus);
-        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#5d666c")), armW * 0.66) { LineCap = PenLineCap.Round },
-            tubeStart + new Point(nx * armW * 0.14, ny * armW * 0.14), stylus + new Point(nx * armW * 0.14, ny * armW * 0.14));
-        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#aeb7be"), 0.75), armW * 0.15) { LineCap = PenLineCap.Round },
-            tubeStart + new Point(nx * armW * 0.26, ny * armW * 0.26), stylus + new Point(nx * armW * 0.26, ny * armW * 0.26));
-        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#040506"), 0.55), armW * 0.20) { LineCap = PenLineCap.Round },
-            tubeStart - new Point(nx * armW * 0.34, ny * armW * 0.34), stylus - new Point(nx * armW * 0.34, ny * armW * 0.34));
+        // 管尾锁扣：黄铜环，交代臂是插进轴承里的
+        var collarC = new Point(pivot.X + ax * r * 0.085, pivot.Y + ay * r * 0.085);
+        ctx.DrawGeometry(null, new Pen(new SolidColorBrush(Blend(_skin.Accent, Color.Parse("#f2d8a6"), 0.4)), tubeWidth * 1.30)
+        {
+            LineCap = PenLineCap.Flat
+        }, Line(collarC - new Point(ax * r * 0.016, ay * r * 0.016), collarC + new Point(ax * r * 0.016, ay * r * 0.016)));
 
-        // 管尾的黄铜锁扣，交代臂是插进轴承里的
-        var collarC = new Point(pivot.X + Math.Cos(armAngle) * r * 0.085, pivot.Y + Math.Sin(armAngle) * r * 0.085);
-        ctx.DrawLine(new Pen(new SolidColorBrush(Blend(_skin.Accent, Color.Parse("#f2d8a6"), 0.4)), armW * 1.55) { LineCap = PenLineCap.Flat },
-            new Point(collarC.X - Math.Cos(armAngle) * r * 0.018, collarC.Y - Math.Sin(armAngle) * r * 0.018),
-            new Point(collarC.X + Math.Cos(armAngle) * r * 0.018, collarC.Y + Math.Sin(armAngle) * r * 0.018));
-
-        // 唱头：黑色壳坐在铝托上，侧面一颗黄铜指扣
-        var headAngle = armAngle + 0.34;
-        var headCenter = new Point(stylus.X - Math.Cos(armAngle) * r * 0.062, stylus.Y - Math.Sin(armAngle) * r * 0.062);
-        var shell = Quad(headCenter, headAngle, r * 0.046, r * 0.070);
-        ctx.DrawGeometry(new SolidColorBrush(Color.Parse("#000000"), 0.34), null, Poly(Offset(shell, 4, 6)));
+        // 唱头：铝托 + 黑色唱头壳 + 两颗固定螺丝 + 侧身指扣
+        var shell = Quad(shellAngled, headAngle, r * 0.060, shellLen * 0.56);
+        ctx.DrawGeometry(new SolidColorBrush(Color.Parse("#000000"), 0.30), null, Poly(Offset(shell, 5, 8)));
         ctx.DrawGeometry(Metal(Color.Parse("#dfe5ea"), Color.Parse("#4c545a")),
             new Pen(new SolidColorBrush(Color.Parse("#0b0c0d"), 0.8), 1.2), Poly(shell));
 
-        var cartCenter = new Point(headCenter.X + Math.Cos(headAngle) * r * 0.006, headCenter.Y + Math.Sin(headAngle) * r * 0.006);
-        var cart = Quad(cartCenter, headAngle, r * 0.033, r * 0.048);
-        ctx.DrawGeometry(new SolidColorBrush(Color.Parse("#15110d")), null, Poly(cart));
+        var cartCenter = new Point(shellAngled.X + Math.Cos(headAngle) * shellLen * 0.22,
+            shellAngled.Y + Math.Sin(headAngle) * shellLen * 0.22);
+        var cart = Quad(cartCenter, headAngle, r * 0.040, shellLen * 0.44);
+        ctx.DrawGeometry(new SolidColorBrush(Color.Parse("#14100c")), null, Poly(cart));
         ctx.DrawGeometry(null, new Pen(new SolidColorBrush(Color.Parse("#6c5f4c"), 0.55), 1), Poly(cart));
         foreach (var screw in cart)
         {
-            ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#cfc7b6"), 0.9), null, screw, r * 0.0055, r * 0.0055);
+            ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#cfc7b6"), 0.9), null, screw, r * 0.0062, r * 0.0062);
         }
 
-        var lift = Quad(new Point(headCenter.X - Math.Sin(headAngle) * r * 0.056, headCenter.Y + Math.Cos(headAngle) * r * 0.056),
-            headAngle, r * 0.005, r * 0.020);
-        ctx.DrawGeometry(new SolidColorBrush(Blend(_skin.Accent, Color.Parse("#f2d9a4"), 0.45)), null, Poly(lift));
+        // 指扣：唱头侧面的一片黄铜舌
+        var liftBase = new Point(shellAngled.X - Math.Sin(headAngle) * r * 0.058,
+            shellAngled.Y + Math.Cos(headAngle) * r * 0.058);
+        ctx.DrawGeometry(new SolidColorBrush(Blend(_skin.Accent, Color.Parse("#f2d9a4"), 0.45)), null,
+            Poly(Quad(liftBase, headAngle, r * 0.006, shellLen * 0.30)));
 
-        // 唱针：从唱头前端斜插到沟槽
-        var tip = new Point(stylus.X + Math.Cos(headAngle) * r * 0.018, stylus.Y + Math.Sin(headAngle) * r * 0.018);
-        ctx.DrawGeometry(new SolidColorBrush(Color.Parse("#cfc7b6")), null,
-            Poly(new Point(stylus.X - r * 0.008, stylus.Y - r * 0.006),
-                new Point(stylus.X + r * 0.010, stylus.Y + r * 0.004), tip));
+        // 针：唱头前端伸出的悬臂，针尖正好落在沟槽上
+        var cantilever = new Point(shellAngled.X + Math.Cos(headAngle) * shellLen * 0.52,
+            shellAngled.Y + Math.Sin(headAngle) * shellLen * 0.52);
+        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#b9b2a2")), Math.Max(1.1, r * 0.008))
+        { LineCap = PenLineCap.Round }, cantilever, stylus);
+        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#fff6e2")), null, stylus, Math.Max(1.4, r * 0.010), Math.Max(1.4, r * 0.010));
 
+        // 针尖压在沟槽上的那一点微光
         for (var i = 4; i >= 1; i--)
         {
-            ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#e0b25a"), 0.04), null, tip, i * 2.2, i * 1.6);
+            ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#e0b25a"), 0.045), null, stylus, i * r * 0.014, i * r * 0.008);
+        }
+    }
+
+    private static Geometry Line(Point from, Point to)
+    {
+        var geo = new StreamGeometry();
+        using (var gc = geo.Open())
+        {
+            gc.BeginFigure(from, false);
+            gc.LineTo(to);
         }
 
-        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#fff6e2")), null, tip, r * 0.007, r * 0.007);
+        return geo;
     }
 
     private static Point[] Quad(Point center, double angle, double halfW, double halfL)
@@ -738,90 +807,174 @@ public sealed partial class DeckView : Control
 
     // ─────────────────────────── 曲目与进度 ───────────────────────────
 
-    private void DrawNowPlaying(DrawingContext ctx)
+    // ─────────────────────── 二极管点阵屏 ───────────────────────
+
+    private double _ledScroll;
+
+    /// <summary>
+    /// 歌名屏：一块琥珀描边的暗屏，第一行是琥珀色点阵的歌名与歌手，
+    /// 第二行居中给时间。歌名比屏宽就走字。
+    /// </summary>
+    private void DrawLed(DrawingContext ctx)
     {
-        var s = _m.TextScale;
-        var box = _m.Now;
-        var current = _session.Current;
-
-        var eyebrow = T("正 在 播 放", 8.5 * s, A(_skin.InkMuted, 0.88));
-        ctx.DrawText(eyebrow, new Point(box.X, box.Y));
-
-        var timeText = new FormattedText($"{Format(_session.Position)} / {Format(_session.Duration)}",
-            CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-            new Typeface(MonoFamily, FontStyle.Normal, FontWeight.Normal), 11.5 * s,
-            new SolidColorBrush(A(_skin.Ink, 0.80)));
-        ctx.DrawText(timeText, new Point(box.Right - timeText.Width, box.Y + 1));
-
-        if (current is null)
+        var box = _m.Led;
+        if (box.Width <= 0 || box.Height <= 0)
         {
             return;
         }
 
-        var titleSize = (Layout == DeckLayout.Phone ? 22 : Layout == DeckLayout.Tablet ? 25 : 29) * s;
-        var title = T(current.Title, titleSize, A(_skin.Ink, 0.97), FontWeight.SemiBold,
-            TextAlignment.Left, box.Width - 46 * s);
-        var titleTop = box.Y + eyebrow.Height + 9 * s;
-        ctx.DrawText(title, new Point(box.X, titleTop));
+        var s = _m.TextScale;
+        var current = _session.Current;
+        var lampInk = Color.Parse("#d98a3f");
+        var lamp = Blend(lampInk, _skin.Accent, 0.35);
 
-        var metaText = string.Equals(current.Artist, current.Album, StringComparison.Ordinal)
-            ? current.Artist
-            : $"{current.Artist} · {current.Album}";
-        var meta = T(metaText, 12 * s, A(_skin.InkMuted, 0.94),
-            FontWeight.Normal, TextAlignment.Left, box.Width - 46 * s);
-        var metaTop = titleTop + Math.Max(title.Height, titleSize * 1.30) + 10 * s;
-        ctx.DrawText(meta, new Point(box.X, metaTop));
-
-        if (_lyricsOn && (Layout != DeckLayout.Phone || box.Height > 80))
+        // 屏框：外沿一圈琥珀辉光，里面是拉丝暗金属
+        for (var i = 6; i >= 1; i--)
         {
-            var line = _session.Lyrics?.LineAt(_session.Position)
-                       ?? "无歌词 · 与音频同名放一份 .lrc 即可";
-            var lyric = T(line, 13 * s, A(_skin.Accent, 0.92), FontWeight.Normal, TextAlignment.Left, box.Width - 8);
-            ctx.DrawText(lyric, new Point(box.X, metaTop + meta.Height + 9 * s));
+            ctx.DrawRectangle(new SolidColorBrush(A(lampInk, 0.035)), null,
+                box.Inflate(i * 1.6), 9 + i, 9 + i);
         }
 
-        var heart = new Point(box.X + meta.Width + 16 * s, metaTop + meta.Height / 2);
-        _heartCenter = heart;
-        var favored = _session.Library.IsFavorite(current.Id);
-        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#000000"), 0.30), null, heart + new Point(0, 2), 14 * s, 14 * s);
-        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#ffffff"), favored ? 0.16 : 0.05),
-            new Pen(new SolidColorBrush(A(_skin.Ink, 0.16)), 1), heart, 13 * s, 13 * s);
-        var heartText = new FormattedText("♥", CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-            new Typeface(new FontFamily("DejaVu Sans, Noto Sans Symbols 2"), FontStyle.Normal, FontWeight.Normal), 13 * s,
-            new SolidColorBrush(favored ? _skin.Accent : A(_skin.Ink, 0.5)));
-        ctx.DrawText(heartText, new Point(heart.X - heartText.Width / 2, heart.Y - heartText.Height / 2 - 1));
+        ctx.DrawRectangle(new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0.1, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0.8, 1, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(Color.Parse("#3a322a"), 0),
+                new GradientStop(Color.Parse("#221c17"), 0.55),
+                new GradientStop(Color.Parse("#100c09"), 1)
+            }
+        }, new Pen(new SolidColorBrush(A(lampInk, 0.55)), 1.2), box, 10, 10);
+        ctx.DrawRectangle(null, new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.55), 1), box.Deflate(2.6), 8, 8);
+
+        var glass = box.Deflate(8 * s);
+        ctx.DrawRectangle(new SolidColorBrush(Color.Parse("#0b0805")), null, glass, 5, 5);
+        ctx.DrawRectangle(null, new Pen(new SolidColorBrush(A(lampInk, 0.30)), 1), glass.Deflate(0.6), 5, 5);
+
+        var padX = 8 * s;
+        var titleSize = Math.Max(13, box.Height * 0.27);
+        var timeSize = Math.Max(8, titleSize * 0.56);
+        var innerW = glass.Width - padX * 2;
+
+        using (ctx.PushClip(new RoundedRect(glass, 5)))
+        {
+            // 第一行：歌名 - 歌手，超宽就走字，否则居中
+            var line1 = current is null
+                ? "— — —"
+                : (string.IsNullOrWhiteSpace(current.Artist)
+                    ? current.Title
+                    : $"{current.Title} - {current.Artist}");
+            var ledFace = new Typeface(MonoFamily, FontStyle.Normal, FontWeight.SemiBold);
+            var title = new FormattedText(line1, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+                ledFace, titleSize, new SolidColorBrush(lamp));
+            var overflow = Math.Max(0, title.Width - innerW);
+            if (overflow > 0)
+            {
+                var span = overflow + 36 * s;
+                _ledScroll += _session.IsPlaying ? 1.0 : 0.4;
+                if (_ledScroll > span)
+                {
+                    _ledScroll = -14 * s;
+                }
+            }
+            else
+            {
+                _ledScroll = 0;
+            }
+
+            var titleX = glass.X + padX + (overflow > 0 ? -_ledScroll : (innerW - title.Width) / 2);
+            DrawLedText(ctx, line1, ledFace, titleSize, new Point(titleX, glass.Y + glass.Height * 0.16), lamp, 4);
+
+            // 第二行：时间居中
+            var time = new FormattedText($"{Format(_session.Position)} / {Format(_session.Duration)}",
+                CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+                new Typeface(MonoFamily, FontStyle.Normal, FontWeight.Normal), timeSize,
+                new SolidColorBrush(Color.Parse("#e6ddcd")));
+            ctx.DrawText(time, new Point(glass.Center.X - time.Width / 2, glass.Y + glass.Height * 0.62));
+
+            // 点阵栅：一层细网格把字切成一颗一颗，才像点阵屏
+            var pitch = Math.Max(1.8, 2.1 * s);
+            var grid = new Pen(new SolidColorBrush(Color.Parse("#0b0805"), 0.66), 0.9);
+            for (var y = glass.Y + pitch; y < glass.Bottom; y += pitch)
+            {
+                ctx.DrawLine(grid, new Point(glass.X, y), new Point(glass.Right, y));
+            }
+
+            for (var x = glass.X + pitch; x < glass.Right; x += pitch)
+            {
+                ctx.DrawLine(grid, new Point(x, glass.Y), new Point(x, glass.Bottom));
+            }
+        }
+
+        // 屏面上的斜反光，交代这是一块玻璃
+        ctx.DrawRectangle(new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0.6, 1, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(A(Color.Parse("#ffffff"), 0.05), 0),
+                new GradientStop(A(Color.Parse("#ffffff"), 0), 0.45)
+            }
+        }, null, glass, 5, 5);
+    }
+
+    /// <summary>点阵字先铺一层同色辉光，才像自己发光的荧光屏。</summary>
+    private void DrawLedText(DrawingContext ctx, string text, Typeface face, double size, Point at, Color ink, int layers)
+    {
+        for (var i = layers; i >= 1; i--)
+        {
+            var glow = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+                face, size, new SolidColorBrush(A(ink, 0.06)));
+            ctx.DrawText(glow, at + new Point(0, -i * 0.5));
+            ctx.DrawText(glow, at + new Point(0, i * 0.5));
+        }
+
+        var core = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+            face, size, new SolidColorBrush(ink));
+        ctx.DrawText(core, at);
     }
 
     private void DrawSeek(DrawingContext ctx)
     {
         var bar = _m.Seek;
-        ctx.DrawRectangle(new SolidColorBrush(Color.Parse("#000000"), 0.5), null, new Rect(bar.X, bar.Y + 1.5, bar.Width, 4), 2, 2);
+        var cy = bar.Y + bar.Height / 2;
 
-        var ticks = Layout == DeckLayout.Phone ? 24 : 40;
+        // 刻度：细齿排在轨道上方，长齿每五格一根
+        var ticks = Layout == DeckLayout.Phone ? 18 : 26;
         for (var i = 0; i <= ticks; i++)
         {
             var x = bar.X + bar.Width * i / ticks;
-            var tall = i % 4 == 0;
-            ctx.DrawLine(new Pen(new SolidColorBrush(A(_skin.Ink, tall ? 0.28 : 0.14)), 1),
-                new Point(x, bar.Y + 8), new Point(x, bar.Y + (tall ? 15 : 11)));
+            var tall = i % 5 == 0;
+            ctx.DrawLine(new Pen(new SolidColorBrush(A(_skin.Ink, tall ? 0.42 : 0.20)), 1),
+                new Point(x, cy - (tall ? 14 : 10)), new Point(x, cy - 6));
         }
 
-        var filled = bar.Width * Progress;
+        // 凹槽：一条压进机壳的深色轨道
+        var groove = new Rect(bar.X, cy - 3, bar.Width, 6);
+        ctx.DrawRectangle(new SolidColorBrush(Color.Parse("#000000"), 0.55), null, groove, 3, 3);
+        ctx.DrawRectangle(null, new Pen(new SolidColorBrush(A(_skin.Ink, 0.10)), 1), groove, 3, 3);
+
+        // 已播部分：黄铜条 + 上沿一道高光
+        var filled = Math.Max(2, bar.Width * Progress);
         ctx.DrawRectangle(new LinearGradientBrush
         {
             StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-            EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
             GradientStops =
             {
-                new GradientStop(A(_skin.Accent, 0.55), 0),
-                new GradientStop(A(_skin.Accent, 1), 1)
+                new GradientStop(A(Blend(_skin.Accent, Color.Parse("#fff4d8"), 0.55), 0.95), 0),
+                new GradientStop(A(_skin.Accent, 0.95), 0.55),
+                new GradientStop(A(Darken(_skin.Accent, 0.45), 0.95), 1)
             }
-        }, null, new Rect(bar.X, bar.Y + 1.5, filled, 4), 2, 2);
+        }, null, new Rect(bar.X, cy - 3, filled, 6), 3, 3);
 
-        var bead = new Point(bar.X + filled, bar.Y + 3.5);
-        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#000000"), 0.4), null, bead + new Point(0, 1.5), 8, 8);
-        ctx.DrawEllipse(Metal(_skin.MetalLight, _skin.MetalDark), null, bead, 6, 6);
-        ctx.DrawEllipse(new SolidColorBrush(_skin.Accent), null, bead, 2.8, 2.8);
+        var bead = new Point(bar.X + filled, cy);
+        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#000000"), 0.5), null, bead + new Point(0, 2.5), 10, 10);
+        ctx.DrawEllipse(Metal(_skin.MetalLight, _skin.MetalDark), null, bead, 7.5, 7.5);
+        ctx.DrawEllipse(null, new Pen(new SolidColorBrush(A(Color.Parse("#ffffff"), 0.35)), 1), bead, 6, 6);
+        ctx.DrawEllipse(new SolidColorBrush(_skin.Accent), null, bead, 3, 3);
     }
 
     // ──────────────────────────── 传输键 ────────────────────────────
@@ -1050,6 +1203,31 @@ public sealed partial class DeckView : Control
         }
     }
 
+    /// <summary>把面板里的某一行露出来。</summary>
+    private void EnsurePanelVisible(int index)
+    {
+        var rowH = (Layout == DeckLayout.Phone ? 42 : 44) * _m.TextScale;
+        var rows = Math.Max(1, (int)((_m.Drawer.Height - 140 * _m.TextScale) / rowH));
+        var list = _session.Library.Playlist
+            .Select((track, i) => (track, i))
+            .Where(pair => _albumFocus is null || pair.track.Album == _albumFocus)
+            .ToList();
+        var at = list.FindIndex(pair => pair.i == index);
+        if (at < 0)
+        {
+            return;
+        }
+
+        if (at < _panelScroll)
+        {
+            _panelScroll = at;
+        }
+        else if (at >= _panelScroll + rows)
+        {
+            _panelScroll = at - rows + 1;
+        }
+    }
+
     private int RowAt(Point p)
     {
         if (_m.List.Width <= 0 || _m.Rows <= 0)
@@ -1077,7 +1255,7 @@ public sealed partial class DeckView : Control
     {
         var center = _m.HeaderButton;
         var radius = _m.HeaderButtonRadius;
-        var active = _drawerOpen || _drawer > 0.35;
+        var active = _playlistOpen || _panelT > 0.35;
 
         // 落地影
         ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#000000"), 0.5), null, center + new Point(1, 4), radius, radius);
@@ -1113,24 +1291,36 @@ public sealed partial class DeckView : Control
         }
     }
 
-    // ─────────────────────────── 唱片抽屉 ───────────────────────────
+    // ─────────────────────────── 播放列表 ───────────────────────────
 
-    private void DrawDrawer(DrawingContext ctx)
+    private bool _searchOn;
+    private string _searchText = string.Empty;
+    private bool _editMode;
+    private string? _albumFocus;
+    private int _panelScroll;
+    private readonly List<(Rect Row, int Index)> _panelRowHits = new();
+    private readonly List<(Rect Rect, string Album)> _shelfCards = new();
+
+    /// <summary>
+    /// 播放列表：当前专辑的层叠封套、专辑信息、四颗功能圆钮，
+    /// 右边是整份当前列表。四颗钮里第二颗才是真的唱片柜。
+    /// </summary>
+    private void DrawPlaylist(DrawingContext ctx)
     {
-        if (_drawer < 0.01)
+        if (_panelT < 0.01)
         {
             return;
         }
 
         var s = _m.TextScale;
-        var fade = Math.Clamp(_drawer, 0, 1);
+        var fade = Math.Clamp(_panelT, 0, 1);
         var baseRect = _m.Drawer;
         var panel = baseRect.Translate(new Point(-(1 - fade) * (baseRect.Width + 18), 0));
 
         // 背后压一层幕
-        ctx.DrawRectangle(new SolidColorBrush(Color.Parse("#000000"), 0.30 * fade), null, _m.Chassis);
+        ctx.DrawRectangle(new SolidColorBrush(Color.Parse("#000000"), 0.34 * fade), null, _m.Chassis);
 
-        // 面板右侧投到界面上的影，抽屉才有厚度
+        // 面板右侧投到界面上的影，面板才有厚度
         for (var i = 8; i >= 1; i--)
         {
             var shade = new Rect(panel.Right - 4, panel.Y + 12, 8 + i * 5, panel.Height - 24);
@@ -1152,21 +1342,27 @@ public sealed partial class DeckView : Control
         }, null, panel, 22, 22);
         ctx.DrawRectangle(null, new Pen(new SolidColorBrush(A(_skin.Ink, 0.10)), 1), panel.Deflate(6), 18, 18);
 
-        // 左内沿竖排小字，像柜子侧面的刻字
-        var edge = "唱片资料柜";
-        for (var i = 0; i < edge.Length; i++)
+        // 左内沿竖排小字，像柜子侧面的刻字（手机上放不下，省掉）
+        if (Layout != DeckLayout.Phone)
         {
-            var glyph = T(edge[i].ToString(), 10 * s, A(_skin.Ink, 0.26));
-            ctx.DrawText(glyph, new Point(panel.X + 13 * s, panel.Y + 118 * s + i * 15 * s));
+            const string edge = "唱片资料柜";
+            for (var i = 0; i < edge.Length; i++)
+            {
+                var glyph = T(edge[i].ToString(), 10 * s, A(_skin.Ink, 0.26));
+                ctx.DrawText(glyph, new Point(panel.X + 13 * s, panel.Y + 150 * s + i * 15 * s));
+            }
         }
 
-        ctx.DrawText(T("D 或左上角按钮收起", 8.5 * s, A(_skin.Ink, 0.34)),
-            new Point(panel.X + 24 * s, panel.Bottom - 34 * s));
+        ctx.DrawText(T(Layout == DeckLayout.Phone ? "点左上角 ‹ 收起" : "D 或左上角按钮收起",
+                8.5 * s, A(_skin.Ink, 0.34)),
+            new Point(panel.X + 24 * s, panel.Bottom - 32 * s));
+
+        var phone = Layout == DeckLayout.Phone;
 
         // 返回键
-        var backCenter = new Point(panel.X + 42 * s, panel.Y + 44 * s);
-        var backRadius = 26 * s;
-        _drawerBack = new Rect(backCenter.X - backRadius, backCenter.Y - backRadius, backRadius * 2, backRadius * 2);
+        var backCenter = new Point(panel.X + (phone ? 30 : 42) * s, panel.Y + (phone ? 30 : 44) * s);
+        var backRadius = (phone ? 21 : 26) * s;
+        _panelBack = new Rect(backCenter.X - backRadius, backCenter.Y - backRadius, backRadius * 2, backRadius * 2);
         DrawRoundButton(ctx, backCenter, backRadius, false);
         var chevron = new StreamGeometry();
         using (var gc = chevron.Open())
@@ -1179,206 +1375,288 @@ public sealed partial class DeckView : Control
 
         ctx.DrawGeometry(null, new Pen(new SolidColorBrush(Color.Parse("#d8c9a4")), 2.2 * s) { LineCap = PenLineCap.Round }, chevron);
 
-        var leftW = panel.Width * (Layout == DeckLayout.Phone ? 0.56 : 0.55);
+        var leftW = panel.Width * (phone ? 0.52 : 0.46);
         var dividerX = panel.X + leftW;
-
-        // 叠放的封套：后面两张偏一截、压一层雾，前面一张是当前专辑
-        var stackSide = Math.Min(leftW - 76 * s, panel.Height * 0.40);
-        var stackX = panel.X + 20 * s;
-        var stackY = panel.Y + 98 * s;
-        var covers = new[] { 2, 1, 0 };
-        foreach (var offset in covers)
-        {
-            var art = new Rect(stackX + offset * 24 * s, stackY - offset * 26 * s, stackSide, stackSide);
-            DrawCover(ctx, art, offset, s);
-            if (offset == 0)
-            {
-                _drawerSleeve = art;
-            }
-        }
-
-        // 专辑信息
-        var album = _session.Current?.Album ?? "—";
+        var album = _albumFocus ?? _session.Current?.Album ?? "—";
         var artist = _session.Current?.Artist ?? "—";
-        var infoTop = stackY + stackSide + 34 * s;
-        ctx.DrawText(T(album, 21 * s, A(_skin.Ink, 0.95), FontWeight.SemiBold,
-            TextAlignment.Left, leftW - 44 * s), new Point(panel.X + 24 * s, infoTop));
-        ctx.DrawText(T(artist, 11.5 * s, A(PanelInkMuted, 0.90), FontWeight.Normal, TextAlignment.Left, leftW - 44 * s),
-            new Point(panel.X + 24 * s, infoTop + 30 * s));
-
         var count = _session.Library.Playlist.Count(t => t.Album == album);
-        ctx.DrawText(T($"{count} 首 · 33 ⅓ RPM", 9 * s, A(PanelInkMuted, 0.78)),
-            new Point(panel.X + 24 * s, infoTop + 50 * s));
-
-        // 版面信息：介质、总时长，和参考图的封套说明同一层
         var total = TimeSpan.FromTicks(_session.Library.Playlist
             .Where(t => t.Album == album)
             .Sum(t => t.Duration.Ticks));
-        ctx.DrawText(T($"12 吋黑胶 · 共 {Format(total)}", 8.5 * s, A(PanelInkMuted, 0.62)),
-            new Point(panel.X + 24 * s, infoTop + 68 * s));
+        var meta = $"{count} 首 · 12 吋黑胶 · {Format(total)}";
 
-
-        // 面板下缘的转速印，压住左栏的空档
-        var sealC = new Point(panel.X + 92 * s, panel.Bottom - 120 * s);
-        var sealR = 40 * s;
-        var sealInk = A(_skin.Accent, 0.72);
-        ctx.DrawEllipse(null, new Pen(new SolidColorBrush(sealInk, 0.55), 1.2), sealC, sealR, sealR);
-        ctx.DrawEllipse(null, new Pen(new SolidColorBrush(sealInk, 0.35), 1), sealC, sealR - 5.5 * s, sealR - 5.5 * s);
-        var rpm = T("33 ⅓", 15 * s, sealInk, FontWeight.SemiBold);
-        ctx.DrawText(rpm, new Point(sealC.X - rpm.Width / 2, sealC.Y - 12 * s));
-        var rpmSub = T("R P M", 7 * s, A(_skin.Accent, 0.52));
-        ctx.DrawText(rpmSub, new Point(sealC.X - rpmSub.Width / 2, sealC.Y + 6 * s));
-        var rpmFoot = T("ANLG PRESS", 5.5 * s, A(_skin.Accent, 0.42));
-        ctx.DrawText(rpmFoot, new Point(sealC.X - rpmFoot.Width / 2, sealC.Y + 20 * s));
-
-        // 底部四枚圆钮：播放整张、收藏、回到正在播放、收起，和参考图一样挂在封套信息下面
-        var buttonY = Math.Min(infoTop + 120 * s, panel.Bottom - 64 * s);
-        var buttonR = 21 * s;
-        var buttonStep = buttonR * 2 + 20 * s;
-        var buttonX = panel.X + 30 * s;
-        _drawerButtons = new Rect[DrawerIcons.Length];
-        for (var i = 0; i < DrawerIcons.Length; i++)
+        double listX;
+        double listW;
+        double searchTop;
+        if (phone)
         {
-            var center = new Point(buttonX + buttonR + i * buttonStep, buttonY);
-            _drawerButtons[i] = new Rect(center.X - buttonR, center.Y - buttonR, buttonR * 2, buttonR * 2);
-            var lit = i == 1 && _session.Current is { } cur && _session.Library.IsFavorite(cur.Id);
-            DrawRoundButton(ctx, center, buttonR, lit);
-            DrawDrawerIcon(ctx, center, buttonR, DrawerIcons[i], s, lit);
-        }
-
-        // 分隔与曲目列
-        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.55), 2.4),
-            new Point(dividerX, panel.Y + 30 * s), new Point(dividerX, panel.Bottom - 30 * s));
-        ctx.DrawLine(new Pen(new SolidColorBrush(A(_skin.Ink, 0.10)), 1),
-            new Point(dividerX + 2.2, panel.Y + 30 * s), new Point(dividerX + 2.2, panel.Bottom - 30 * s));
-        for (var i = 1; i <= 6; i++)
-        {
-            ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.05 - i * 0.007), 2.2),
-                new Point(dividerX + 2.2 + i * 3, panel.Y + 30 * s), new Point(dividerX + 2.2 + i * 3, panel.Bottom - 30 * s));
-        }
-
-        var listX = dividerX + 22 * s;
-        var listW = panel.Right - 22 * s - listX;
-
-        // 右栏表头：专辑名、曲目数，然后是这张专辑的曲目
-        ctx.DrawText(T(album, 15 * s, A(_skin.Ink, 0.95), FontWeight.SemiBold, TextAlignment.Left, listW),
-            new Point(listX, panel.Y + 38 * s));
-        ctx.DrawText(T($"{count} 首 · 点按切歌", 8.5 * s, A(PanelInkMuted, 0.74)),
-            new Point(listX, panel.Y + 60 * s));
-        ctx.DrawLine(new Pen(new SolidColorBrush(A(_skin.Ink, 0.13)), 1),
-            new Point(listX, panel.Y + 78 * s), new Point(panel.Right - 22 * s, panel.Y + 78 * s));
-
-        var rowH = 46 * s;
-        var limit = panel.Bottom - 46 * s;
-        var y = panel.Y + 90 * s;
-        _drawerRows.Clear();
-
-        var albumItems = _session.Library.Playlist
-            .Select((track, index) => (track, index))
-            .Where(pair => pair.track.Album == album)
-            .ToList();
-        var otherItems = _session.Library.Playlist
-            .Select((track, index) => (track, index))
-            .Where(pair => pair.track.Album != album)
-            .ToList();
-
-        var order = 1;
-        foreach (var (track, index) in albumItems)
-        {
-            if (y + rowH > limit)
+            // 手机：封面收成一张小封套，信息排在右边，四颗钮横在下面，曲目列独占下半屏
+            var side = Math.Min(108 * s, panel.Width * 0.30);
+            var stackX = panel.X + 22 * s;
+            var stackY = panel.Y + 84 * s;
+            foreach (var offset in new[] { 2, 1, 0 })
             {
-                break;
-            }
-
-            var row = new Rect(listX, y, listW, rowH - 4);
-            DrawDrawerRow(ctx, track, index, order++, row, s);
-            _drawerRows.Add((row, index));
-            y += rowH;
-        }
-
-        // 这张专辑曲目少，下面续上柜里其它唱片，右栏不留空
-        if (otherItems.Count > 0 && y + rowH + 16 * s <= limit)
-        {
-            y += 8 * s;
-            ctx.DrawText(T("其 它 曲 目", 8.5 * s, A(PanelInkMuted, 0.64)), new Point(listX, y));
-            y += 20 * s;
-            order = 1;
-            foreach (var (track, index) in otherItems)
-            {
-                if (y + rowH > limit)
+                var art = new Rect(stackX + offset * 13 * s, stackY - offset * 14 * s, side, side);
+                DrawCover(ctx, art, offset, s);
+                if (offset == 0)
                 {
-                    break;
+                    _panelSleeve = art;
                 }
-
-                var row = new Rect(listX, y, listW, rowH - 4);
-                DrawDrawerRow(ctx, track, index, order++, row, s);
-                _drawerRows.Add((row, index));
-                y += rowH;
             }
+
+            var infoX = stackX + side + 18 * s;
+            var infoW = panel.Right - 22 * s - infoX;
+            ctx.DrawText(T(album, 15 * s, A(_skin.Ink, 0.96), FontWeight.SemiBold, TextAlignment.Left, infoW),
+                new Point(infoX, stackY + 2 * s));
+            ctx.DrawText(T(artist, 9.5 * s, A(PanelInkMuted, 0.90), FontWeight.Normal, TextAlignment.Left, infoW),
+                new Point(infoX, stackY + 26 * s));
+            ctx.DrawText(T(meta, 8 * s, A(PanelInkMuted, 0.74), FontWeight.Normal, TextAlignment.Left, infoW),
+                new Point(infoX, stackY + 46 * s));
+            ctx.DrawText(T("ANLG · MULTI-DECK", 7 * s, A(_skin.Accent, 0.50)),
+                new Point(infoX, stackY + 68 * s));
+
+            var buttonY = stackY + side + 34 * s;
+            var buttonR = 18 * s;
+            var buttonStep = buttonR * 2 + 15 * s;
+            _panelButtons = new Rect[PanelIcons.Length];
+            for (var i = 0; i < PanelIcons.Length; i++)
+            {
+                var center = new Point(panel.X + 24 * s + buttonR + i * buttonStep, buttonY);
+                _panelButtons[i] = new Rect(center.X - buttonR, center.Y - buttonR, buttonR * 2, buttonR * 2);
+                var lit = PanelIcons[i] switch
+                {
+                    PanelIcon.Shelf => _shelfOpen,
+                    PanelIcon.Search => _searchOn,
+                    PanelIcon.Edit => _editMode,
+                    _ => false
+                };
+                DrawRoundButton(ctx, center, buttonR, lit);
+                DrawPanelIcon(ctx, center, buttonR, PanelIcons[i], s, lit);
+            }
+
+            var ruleY = buttonY + buttonR + 18 * s;
+            ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.45), 1.6),
+                new Point(panel.X + 22 * s, ruleY), new Point(panel.Right - 22 * s, ruleY));
+            ctx.DrawLine(new Pen(new SolidColorBrush(A(_skin.Ink, 0.08)), 1),
+                new Point(panel.X + 22 * s, ruleY + 1.6), new Point(panel.Right - 22 * s, ruleY + 1.6));
+
+            var titleY = panel.Y + 18 * s;
+            ctx.DrawText(T(_albumFocus is null ? "播 放 列 表" : "专 辑 曲 目", 12 * s, A(_skin.Ink, 0.95), FontWeight.SemiBold),
+                new Point(panel.X + 66 * s, titleY));
+            var headText = _albumFocus is null ? $"{_session.Library.Playlist.Count} 首" : "回全部";
+            var head = T(headText, 8 * s, A(PanelInkMuted, 0.76));
+            ctx.DrawText(head, new Point(panel.Right - 20 * s - head.Width, titleY + 3 * s));
+
+            listX = panel.X + 22 * s;
+            listW = panel.Width - 44 * s;
+            searchTop = ruleY + 18 * s;
+        }
+        else
+        {
+            // 叠放的封套：后面两张各偏一截、压一层雾，前面一张是当前专辑
+            var stackSide = Math.Min(leftW - 74 * s, panel.Height * 0.34);
+            var stackX = panel.X + 22 * s;
+            var stackY = panel.Y + 96 * s;
+            foreach (var offset in new[] { 2, 1, 0 })
+            {
+                var art = new Rect(stackX + offset * 22 * s, stackY - offset * 24 * s, stackSide, stackSide);
+                DrawCover(ctx, art, offset, s);
+                if (offset == 0)
+                {
+                    _panelSleeve = art;
+                }
+            }
+
+            var infoTop = stackY + stackSide + 30 * s;
+            ctx.DrawText(T(album, 20 * s, A(_skin.Ink, 0.95), FontWeight.SemiBold,
+                TextAlignment.Left, leftW - 46 * s), new Point(panel.X + 24 * s, infoTop));
+            ctx.DrawText(T(artist, 11 * s, A(PanelInkMuted, 0.90), FontWeight.Normal, TextAlignment.Left, leftW - 46 * s),
+                new Point(panel.X + 24 * s, infoTop + 29 * s));
+            ctx.DrawText(T(meta, 8.5 * s, A(PanelInkMuted, 0.74), FontWeight.Normal, TextAlignment.Left, leftW - 46 * s),
+                new Point(panel.X + 24 * s, infoTop + 49 * s));
+
+            // 四颗功能圆钮：搜索、唱片柜、回到唱片、编辑
+            var buttonY = Math.Min(infoTop + 100 * s, panel.Bottom - 74 * s);
+            var buttonR = 21 * s;
+            var buttonStep = buttonR * 2 + 15 * s;
+            _panelButtons = new Rect[PanelIcons.Length];
+            for (var i = 0; i < PanelIcons.Length; i++)
+            {
+                var center = new Point(panel.X + 26 * s + buttonR + i * buttonStep, buttonY);
+                _panelButtons[i] = new Rect(center.X - buttonR, center.Y - buttonR, buttonR * 2, buttonR * 2);
+                var lit = PanelIcons[i] switch
+                {
+                    PanelIcon.Shelf => _shelfOpen,
+                    PanelIcon.Search => _searchOn,
+                    PanelIcon.Edit => _editMode,
+                    _ => false
+                };
+                DrawRoundButton(ctx, center, buttonR, lit);
+                DrawPanelIcon(ctx, center, buttonR, PanelIcons[i], s, lit);
+            }
+
+            // 转速印，压住左栏下缘的空档
+            var sealC = new Point(panel.X + 78 * s, panel.Bottom - 108 * s);
+            var sealR = 34 * s;
+            var sealInk = A(_skin.Accent, 0.66);
+            ctx.DrawEllipse(null, new Pen(new SolidColorBrush(sealInk, 0.50), 1.2), sealC, sealR, sealR);
+            ctx.DrawEllipse(null, new Pen(new SolidColorBrush(sealInk, 0.30), 1), sealC, sealR - 5 * s, sealR - 5 * s);
+            var rpm = T("33 ⅓", 13 * s, sealInk, FontWeight.SemiBold);
+            ctx.DrawText(rpm, new Point(sealC.X - rpm.Width / 2, sealC.Y - 11 * s));
+            var rpmSub = T("R P M", 6.5 * s, A(_skin.Accent, 0.48));
+            ctx.DrawText(rpmSub, new Point(sealC.X - rpmSub.Width / 2, sealC.Y + 5 * s));
+
+            // 分隔与曲目列
+            ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.55), 2.4),
+                new Point(dividerX, panel.Y + 30 * s), new Point(dividerX, panel.Bottom - 30 * s));
+            ctx.DrawLine(new Pen(new SolidColorBrush(A(_skin.Ink, 0.10)), 1),
+                new Point(dividerX + 2.2, panel.Y + 30 * s), new Point(dividerX + 2.2, panel.Bottom - 30 * s));
+
+            listX = dividerX + 20 * s;
+            listW = panel.Right - 20 * s - listX;
+
+            ctx.DrawText(T(_albumFocus is null ? "播 放 列 表" : "专 辑 曲 目", 12 * s, A(_skin.Ink, 0.95), FontWeight.SemiBold),
+                new Point(listX, panel.Y + 40 * s));
+            var headText = _albumFocus is null ? $"{_session.Library.Playlist.Count} 首" : "点标题回到全部";
+            var head = T(headText, 8.5 * s, A(PanelInkMuted, 0.76));
+            ctx.DrawText(head, new Point(listX + listW - head.Width, panel.Y + 42 * s));
+
+            searchTop = panel.Y + 62 * s;
+        }
+
+        // 检索条：常显，点一下进入输入状态
+        var field = new Rect(listX, searchTop, listW, (phone ? 26 : 28) * s);
+        _searchField = field;
+        ctx.DrawRectangle(new SolidColorBrush(Color.Parse("#000000"), 0.42), null, field.Translate(new Point(0, 1.5)), 6, 6);
+        ctx.DrawRectangle(new SolidColorBrush(Color.Parse("#0d0a08")),
+            new Pen(new SolidColorBrush(A(_skin.Accent, _searchOn ? 0.52 : 0.22)), 1), field, 6, 6);
+        if (_searchOn)
+        {
+            var text = string.IsNullOrEmpty(_searchText) ? "输入歌名 / 歌手 / 专辑" : _searchText;
+            ctx.DrawText(T(text, 10 * s, A(string.IsNullOrEmpty(_searchText) ? PanelInkMuted : PanelInk, 0.9),
+                    FontWeight.Normal, TextAlignment.Left, field.Width - 50 * s), new Point(field.X + 9 * s, field.Y + 6 * s));
+            ctx.DrawLine(new Pen(new SolidColorBrush(A(_skin.Accent, 0.9)), 1.2),
+                new Point(field.X + 11 * s, field.Y + field.Height - 7 * s),
+                new Point(field.X + 13 * s, field.Y + field.Height - 7 * s));
+            var close = T("×", 12 * s, A(_skin.InkMuted, 0.8));
+            ctx.DrawText(close, new Point(field.Right - close.Width - 9 * s, field.Y + 4 * s));
+            _searchClose = new Rect(field.Right - 24 * s, field.Y, 24 * s, field.Height);
+        }
+        else
+        {
+            ctx.DrawText(T("检索本专辑歌曲", 9.5 * s, A(PanelInkMuted, 0.62)),
+                new Point(field.X + 9 * s, field.Y + 7 * s));
+            _searchClose = default;
+        }
+
+        var rowsTop = searchTop + 34 * s;
+        var limit = panel.Bottom - 34 * s;
+        var rowH = (Layout == DeckLayout.Phone ? 48 : 44) * s;
+        var rows = Math.Max(1, (int)((limit - rowsTop) / rowH));
+
+        var items = _session.Library.Playlist
+            .Select((track, index) => (track, index))
+            .Where(pair => _albumFocus is null || pair.track.Album == _albumFocus)
+            .Where(pair => !_searchOn || _searchText.Length == 0
+                || pair.track.Title.Contains(_searchText, StringComparison.OrdinalIgnoreCase)
+                || pair.track.Artist.Contains(_searchText, StringComparison.OrdinalIgnoreCase)
+                || pair.track.Album.Contains(_searchText, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        var maxScroll = Math.Max(0, items.Count - rows);
+        _panelScroll = Math.Clamp(_panelScroll, 0, maxScroll);
+        _panelRowHits.Clear();
+        _rowKills.Clear();
+
+        using (ctx.PushClip(new Rect(listX - 4, rowsTop - 2, listW + 8, limit - rowsTop + 2)))
+        {
+            for (var i = 0; i < rows && i + _panelScroll < items.Count; i++)
+            {
+                var (track, index) = items[i + _panelScroll];
+                var row = new Rect(listX, rowsTop + i * rowH, listW, rowH - 4);
+                DrawPanelRow(ctx, track, index, i + _panelScroll + 1, row, s);
+                _panelRowHits.Add((row, index));
+            }
+
+            if (items.Count == 0)
+            {
+                ctx.DrawText(T("没有匹配的曲目", 10 * s, A(PanelInkMuted, 0.7)), new Point(listX, rowsTop + 8 * s));
+            }
+        }
+
+        // 细滚动条
+        if (items.Count > rows)
+        {
+            var trackH = limit - rowsTop;
+            var thumbH = trackH * rows / items.Count;
+            var thumbY = rowsTop + (trackH - thumbH) * _panelScroll / Math.Max(1, maxScroll);
+            ctx.DrawRectangle(new SolidColorBrush(A(PanelInk, 0.10)), null,
+                new Rect(listX + listW - 2, rowsTop, 2.2, trackH), 1.1, 1.1);
+            ctx.DrawRectangle(new SolidColorBrush(A(_skin.Accent, 0.55)), null,
+                new Rect(listX + listW - 2, thumbY, 2.2, thumbH), 1.1, 1.1);
         }
     }
 
-
-    private enum DrawerIcon
+    private enum PanelIcon
     {
-        PlayAlbum,
-        Favorite,
-        Locate,
-        Collapse
+        Search,
+        Shelf,
+        Record,
+        Edit
     }
 
-    private static readonly DrawerIcon[] DrawerIcons =
+    private static readonly PanelIcon[] PanelIcons =
     {
-        DrawerIcon.PlayAlbum,
-        DrawerIcon.Favorite,
-        DrawerIcon.Locate,
-        DrawerIcon.Collapse
+        PanelIcon.Search,
+        PanelIcon.Shelf,
+        PanelIcon.Record,
+        PanelIcon.Edit
     };
 
-    private static void DrawDrawerIcon(DrawingContext ctx, Point center, double radius, DrawerIcon icon, double s, bool lit)
+    private Rect _searchClose;
+    private Rect _searchField;
+
+    private static void DrawPanelIcon(DrawingContext ctx, Point center, double radius, PanelIcon icon, double s, bool lit)
     {
         var brush = new SolidColorBrush(Color.Parse(lit ? "#f0d29a" : "#d8c9a4"));
-        var k = radius * 0.52;
+        var pen = new Pen(brush, Math.Max(1.4, radius * 0.10)) { LineCap = PenLineCap.Round };
+        var k = radius * 0.50;
+
         switch (icon)
         {
-            case DrawerIcon.PlayAlbum:
+            case PanelIcon.Search:
+                ctx.DrawEllipse(null, pen, new Point(center.X - k * 0.16, center.Y - k * 0.16), k * 0.62, k * 0.62);
+                ctx.DrawLine(pen, new Point(center.X + k * 0.30, center.Y + k * 0.30),
+                    new Point(center.X + k * 0.86, center.Y + k * 0.86));
+                break;
+            case PanelIcon.Shelf:
+                // 唱片柜：一只带两层隔板的柜子
+                ctx.DrawRectangle(null, pen, new Rect(center.X - k * 0.86, center.Y - k * 0.92, k * 1.72, k * 1.84), 2, 2);
+                ctx.DrawLine(pen, new Point(center.X - k * 0.86, center.Y + k * 0.06),
+                    new Point(center.X + k * 0.86, center.Y + k * 0.06));
+                ctx.DrawLine(pen, new Point(center.X - k * 0.40, center.Y - k * 0.92),
+                    new Point(center.X - k * 0.40, center.Y + k * 0.06));
+                break;
+            case PanelIcon.Record:
+                ctx.DrawEllipse(null, pen, center, k * 0.92, k * 0.92);
+                ctx.DrawEllipse(brush, null, center, k * 0.24, k * 0.24);
+                break;
+            default:
+                // 铅笔：一根斜杆加笔尖
+                ctx.DrawLine(pen, new Point(center.X - k * 0.62, center.Y + k * 0.62),
+                    new Point(center.X + k * 0.46, center.Y - k * 0.46));
                 ctx.DrawGeometry(brush, null, Poly(
-                    new Point(center.X - k * 0.55, center.Y - k),
-                    new Point(center.X + k * 0.85, center.Y),
-                    new Point(center.X - k * 0.55, center.Y + k)));
-                break;
-            case DrawerIcon.Favorite:
-                var heart = new StreamGeometry();
-                using (var gc = heart.Open())
-                {
-                    gc.BeginFigure(new Point(center.X, center.Y + k * 0.80), true);
-                    gc.CubicBezierTo(
-                        new Point(center.X - k * 1.20, center.Y + k * 0.02),
-                        new Point(center.X - k * 0.62, center.Y - k * 1.00),
-                        new Point(center.X, center.Y - k * 0.32));
-                    gc.CubicBezierTo(
-                        new Point(center.X + k * 0.62, center.Y - k * 1.00),
-                        new Point(center.X + k * 1.20, center.Y + k * 0.02),
-                        new Point(center.X, center.Y + k * 0.80));
-                    gc.EndFigure(true);
-                }
-
-                ctx.DrawGeometry(lit ? brush : null, new Pen(brush, 1.5), heart);
-                break;
-            case DrawerIcon.Locate:
-                ctx.DrawEllipse(null, new Pen(brush, 1.5), center, k * 0.92, k * 0.92);
-                ctx.DrawEllipse(brush, null, center, k * 0.34, k * 0.34);
-                break;
-            case DrawerIcon.Collapse:
-                ctx.DrawGeometry(brush, null, Poly(
-                    new Point(center.X - k, center.Y - k * 0.34),
-                    new Point(center.X, center.Y + k * 0.60),
-                    new Point(center.X + k, center.Y - k * 0.34)));
+                    new Point(center.X + k * 0.46, center.Y - k * 0.46),
+                    new Point(center.X + k * 0.90, center.Y - k * 0.90),
+                    new Point(center.X + k * 0.74, center.Y - k * 0.20)));
+                ctx.DrawLine(pen, new Point(center.X - k * 0.62, center.Y + k * 0.62),
+                    new Point(center.X - k * 0.30, center.Y + k * 0.92));
                 break;
         }
     }
 
-    private void DrawDrawerRow(DrawingContext ctx, Track track, int index, int order, Rect row, double s)
+    /// <summary>列表的一行：序号、歌名、艺人、时长；编辑模式下右边多一颗移除键。</summary>
+    private void DrawPanelRow(DrawingContext ctx, Track track, int index, int order, Rect row, double s)
     {
         var playing = index == _session.CurrentIndex;
         if (playing)
@@ -1393,32 +1671,142 @@ public sealed partial class DeckView : Control
                     new GradientStop(A(_skin.Accent, 0.01), 1)
                 }
             }, null, row, 4, 4);
+            ctx.DrawRectangle(new SolidColorBrush(_skin.Accent), null, new Rect(row.X, row.Y + 6, 2.2, row.Height - 12), 1.1, 1.1);
         }
 
-        ctx.DrawText(T($"{order + 1:00}", 9 * s, playing ? A(_skin.Accent, 0.95) : A(PanelInkMuted, 0.62)),
-            new Point(row.X + 2, row.Y + 6 * s));
-        ctx.DrawText(T(track.Title, 13 * s, playing ? A(_skin.Accent, 1) : A(PanelInk, 0.92),
-                playing ? FontWeight.SemiBold : FontWeight.Normal, TextAlignment.Left, row.Width - 70 * s),
+        ctx.DrawText(T($"{order:00}", 8.5 * s, playing ? A(_skin.Accent, 0.95) : A(PanelInkMuted, 0.62)),
+            new Point(row.X + 4, row.Y + 5 * s));
+
+        var textW = row.Width - (Layout == DeckLayout.Phone ? 74 : 78) * s;
+        ctx.DrawText(T(track.Title, (Layout == DeckLayout.Phone ? 11.5 : 12.5) * s, playing ? A(_skin.Accent, 1) : A(PanelInk, 0.92),
+                playing ? FontWeight.SemiBold : FontWeight.Normal, TextAlignment.Left, textW),
             new Point(row.X + 26 * s, row.Y + 1));
-        ctx.DrawText(T(track.Artist, 8.5 * s, A(PanelInkMuted, 0.80), FontWeight.Normal, TextAlignment.Left, row.Width - 70 * s),
+        ctx.DrawText(T(track.Artist, 8.5 * s, A(PanelInkMuted, 0.80), FontWeight.Normal, TextAlignment.Left, textW),
             new Point(row.X + 26 * s, row.Y + 19 * s));
 
-        var dur = T(Format(track.Duration), 8.5 * s, A(PanelInkMuted, 0.70));
-        ctx.DrawText(dur, new Point(row.Right - dur.Width - 4, row.Y + 4 * s));
+        if (_editMode)
+        {
+            var kill = new Rect(row.Right - 26 * s, row.Center.Y - 10 * s, 20 * s, 20 * s);
+            ctx.DrawRectangle(null, new Pen(new SolidColorBrush(A(_skin.Accent, 0.55)), 1), kill, 4, 4);
+            var cross = T("×", 12 * s, A(_skin.Accent, 0.92));
+            ctx.DrawText(cross, new Point(kill.Center.X - cross.Width / 2, kill.Y + 1));
+            _rowKills[(index, order)] = kill;
+        }
+        else
+        {
+            var dur = T(Format(track.Duration), 8.5 * s, A(PanelInkMuted, 0.68));
+            ctx.DrawText(dur, new Point(row.Right - dur.Width - 6, row.Y + 9 * s));
+        }
+    }
+
+    private readonly Dictionary<(int Index, int Order), Rect> _rowKills = new();
+
+    // ─────────────────────────── 唱片柜 ───────────────────────────
+
+    private bool _shelfOpen;
+
+    /// <summary>
+    /// 唱片柜：面板里第二颗钮打开的架子。三张一层，一层一块木隔板，
+    /// 点一张唱片就把右栏收窄到这张专辑。
+    /// </summary>
+    private void DrawShelf(DrawingContext ctx)
+    {
+        if (!_shelfOpen || _panelT < 0.6)
+        {
+            return;
+        }
+
+        var s = _m.TextScale;
+        var area = _m.Drawer.Deflate(18 * s);
+        ctx.DrawRectangle(new SolidColorBrush(Color.Parse("#000000"), 0.45), null, area, 16, 16);
+
+        var board = Textures.Brush(Woods[SkinIndex]);
+        ctx.DrawRectangle(board ?? new SolidColorBrush(_skin.WoodDark),
+            new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.6), 1.4), area, 16, 16);
+        ctx.DrawRectangle(new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0.7, 1, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(A(Color.Parse("#000000"), 0.30), 0),
+                new GradientStop(A(Color.Parse("#000000"), 0.62), 1)
+            }
+        }, null, area, 16, 16);
+
+        var head = T("唱 片 柜", 13 * s, A(_skin.Ink, 0.95), FontWeight.SemiBold);
+        ctx.DrawText(head, new Point(area.X + 26 * s, area.Y + 20 * s));
+        var hint = T("点一张唱片收窄右栏 · 点空白处收起", 8.5 * s, A(PanelInkMuted, 0.7));
+        ctx.DrawText(hint, new Point(area.X + 26 * s, area.Y + 42 * s));
+        var total = T($"{_session.Library.Playlist.Count} 首 · {_session.Library.Playlist.Select(t => t.Album).Distinct().Count()} 张",
+            8.5 * s, A(PanelInkMuted, 0.62), FontWeight.Normal, TextAlignment.Right, area.Width - 52 * s);
+        ctx.DrawText(total, new Point(area.X + 26 * s, area.Y + 22 * s));
+
+        var albums = _session.Library.Playlist
+            .GroupBy(t => t.Album)
+            .Select(g => (Album: g.Key, Count: g.Count()))
+            .ToList();
+
+        var cols = Layout == DeckLayout.Phone ? 2 : 3;
+        var rows = Math.Max(1, (int)Math.Ceiling(albums.Count / (double)cols));
+        var gridTop = area.Y + 74 * s;
+        var gridBottom = area.Bottom - 26 * s;
+        var gapX = 22 * s;
+        var cardW = (area.Width - 52 * s - gapX * (cols - 1)) / cols;
+        var rowH = (gridBottom - gridTop) / rows;
+        var card = Math.Min(cardW, Math.Min(rowH - 38 * s, 214 * s));
+
+        _shelfCards.Clear();
+        for (var i = 0; i < albums.Count && i < cols * rows; i++)
+        {
+            var col = i % cols;
+            var row = i / cols;
+            var x = area.X + 26 * s + col * (cardW + gapX);
+            var y = gridTop + row * rowH;
+
+            var art = new Rect(x, y, card, card);
+            var focused = _albumFocus == albums[i].Album;
+            DrawCover(ctx, art, 0, s, albums[i].Album);
+            if (focused)
+            {
+                ctx.DrawRectangle(null, new Pen(new SolidColorBrush(A(_skin.Accent, 0.95)), 1.8), art.Inflate(2), 4, 4);
+            }
+
+            var name = T(albums[i].Album, 9.5 * s, A(focused ? _skin.Accent : _skin.Ink, focused ? 1 : 0.86),
+                FontWeight.Normal, TextAlignment.Left, card);
+            ctx.DrawText(name, new Point(x, art.Bottom + 9 * s));
+            _shelfCards.Add((art, albums[i].Album));
+
+            // 层板：一条压出厚度的木隔板，压在唱片与说明下面
+            var plank = new Rect(area.X + 18 * s, y + card + 28 * s, area.Width - 36 * s, 9 * s);
+            ctx.DrawRectangle(new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+                GradientStops =
+                {
+                    new GradientStop(A(_skin.WoodLight, 0.55), 0),
+                    new GradientStop(A(Color.Parse("#000000"), 0.55), 1)
+                }
+            }, new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.45), 1), plank, 2, 2);
+            ctx.DrawLine(new Pen(new SolidColorBrush(A(Color.Parse("#ffffff"), 0.10)), 0.9),
+                new Point(plank.X + 2, plank.Y + 1), new Point(plank.Right - 2, plank.Y + 1));
+        }
     }
 
     private static readonly (string Top, string Bottom, string Accent)[] CoverPalettes =
     {
-        ("#3a2417", "#120c08", "#e8b877"),
-        ("#1b2b30", "#0a1216", "#8fd2cb"),
-        ("#2a1c33", "#120b17", "#caa2d6"),
-        ("#3a1512", "#150807", "#e59a86"),
-        ("#232a18", "#0c1008", "#c3d68e")
+        ("#2d3a41", "#0b1216", "#9fd6d0"),
+        ("#47221c", "#150a08", "#efa08a"),
+        ("#3f3423", "#140f09", "#e9c793"),
+        ("#232f22", "#0a100b", "#bdd49a"),
+        ("#3a2a3f", "#120b14", "#cfacd8"),
+        ("#4a2f14", "#170c05", "#f0b878")
     };
 
-    private void DrawCover(DrawingContext ctx, Rect art, int depth, double s)
+    private void DrawCover(DrawingContext ctx, Rect art, int depth, double s, string? albumName = null)
     {
-        var album = _session.Current?.Album ?? string.Empty;
+        var album = albumName ?? _session.Current?.Album ?? string.Empty;
         var hash = 17;
         foreach (var ch in album)
         {
@@ -1445,78 +1833,60 @@ public sealed partial class DeckView : Control
                 }
             }, null, art);
 
-            // 三种母题轮换，同一张专辑永远是同一版封套
-            switch (hash % 3)
+            // 印刷底：右侧压一枚唱片印，左上角小字歌手，左下角大字专辑名
+            var ringC = new Point(art.X + art.Width * 1.04, art.Y + art.Height * 0.52);
+            for (var i = 3; i >= 1; i--)
             {
-                case 0:
-                {
-                    for (var i = 0; i < 3; i++)
-                    {
-                        var band = new Rect(art.X, art.Y + art.Height * (0.30 + i * 0.14), art.Width, art.Height * 0.035);
-                        ctx.DrawRectangle(new SolidColorBrush(accent, 0.55 - i * 0.13), null, band);
-                    }
-
-                    ctx.DrawEllipse(new SolidColorBrush(accent, 0.85), null,
-                        new Point(art.X + art.Width * 0.72, art.Y + art.Height * 0.35), art.Width * 0.11, art.Width * 0.11);
-                    break;
-                }
-
-                case 1:
-                {
-                    var c2 = new Point(art.X + art.Width * 0.5, art.Y + art.Height * 0.46);
-                    for (var i = 6; i >= 1; i--)
-                    {
-                        ctx.DrawEllipse(null, new Pen(new SolidColorBrush(accent, 0.10 + i * 0.10), 1.4),
-                            c2, art.Width * (0.06 + i * 0.058), art.Width * (0.06 + i * 0.058));
-                    }
-
-                    ctx.DrawEllipse(new SolidColorBrush(accent, 0.75), null, c2, art.Width * 0.055, art.Width * 0.055);
-                    break;
-                }
-
-                default:
-                {
-                    var geo = new StreamGeometry();
-                    using (var gc = geo.Open())
-                    {
-                        gc.BeginFigure(new Point(art.X, art.Y + art.Height * 0.78), true);
-                        gc.LineTo(new Point(art.X + art.Width * 0.55, art.Y + art.Height * 0.16));
-                        gc.LineTo(new Point(art.X + art.Width * 0.78, art.Y + art.Height * 0.16));
-                        gc.LineTo(new Point(art.X + art.Width * 0.23, art.Y + art.Height * 0.78));
-                        gc.EndFigure(true);
-                    }
-
-                    ctx.DrawGeometry(new SolidColorBrush(accent, 0.42), null, geo);
-                    ctx.DrawRectangle(new SolidColorBrush(accent, 0.72), null,
-                        new Rect(art.X + art.Width * 0.68, art.Y + art.Height * 0.66, art.Width * 0.20, art.Height * 0.018));
-                    break;
-                }
+                ctx.DrawEllipse(null, new Pen(new SolidColorBrush(A(accent, 0.05 + i * 0.03)), 1.1),
+                    ringC, art.Width * (0.26 + i * 0.075), art.Width * (0.26 + i * 0.075));
             }
 
-            // 封套下沿压暗 + 书名
+            ctx.DrawEllipse(null, new Pen(new SolidColorBrush(A(accent, 0.16)), 1.4),
+                ringC, art.Width * 0.44, art.Width * 0.44);
+            ctx.DrawEllipse(new SolidColorBrush(A(accent, 0.10)), null, ringC, art.Width * 0.055, art.Width * 0.055);
+
+            // 印刷网点，压一层纸感
+            for (var i = 0; i < 26; i++)
+            {
+                var y = art.Y + art.Height * (i + 0.5) / 26;
+                ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.045), 0.8),
+                    new Point(art.X, y), new Point(art.Right, y));
+            }
+
+            // 下沿压暗，让字浮起来
             ctx.DrawRectangle(new LinearGradientBrush
             {
-                StartPoint = new RelativePoint(0, 0.50, RelativeUnit.Relative),
+                StartPoint = new RelativePoint(0, 0.42, RelativeUnit.Relative),
                 EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
                 GradientStops =
                 {
                     new GradientStop(A(Color.Parse("#000000"), 0), 0),
-                    new GradientStop(A(Color.Parse("#000000"), 0.62), 1)
+                    new GradientStop(A(Color.Parse("#000000"), 0.58), 1)
                 }
             }, null, art);
 
+            var artist = _session.Library.Playlist.FirstOrDefault(t => t.Album == album)?.Artist
+                ?? _session.Current?.Artist ?? string.Empty;
             if (depth == 0)
             {
-                ctx.DrawRectangle(null, new Pen(new SolidColorBrush(A(accent, 0.28)), 1), art.Deflate(art.Width * 0.05), 2, 2);
-                ctx.DrawText(T(album, Math.Max(7, art.Width * 0.075), A(accent, 0.95), FontWeight.SemiBold,
-                    TextAlignment.Left, art.Width - art.Width * 0.16), new Point(art.X + art.Width * 0.08, art.Y + art.Height * 0.74));
-                ctx.DrawText(T("ANLG MUSIC", Math.Max(5.5, art.Width * 0.032), A(accent, 0.62)),
-                    new Point(art.X + art.Width * 0.08, art.Y + art.Height * 0.87));
+                var pad = art.Width * 0.075;
+                ctx.DrawText(T(artist, Math.Max(5.8, art.Width * 0.040), A(accent, 0.72)),
+                    new Point(art.X + pad, art.Y + pad));
+                ctx.DrawLine(new Pen(new SolidColorBrush(A(accent, 0.30)), 0.9),
+                    new Point(art.X + pad, art.Y + art.Height * 0.685),
+                    new Point(art.X + pad + art.Width * 0.20, art.Y + art.Height * 0.685));
+                ctx.DrawText(T(album, Math.Max(8.5, art.Width * 0.098), A(Color.Parse("#f2e6cb"), 0.96),
+                        FontWeight.SemiBold, TextAlignment.Left, art.Width - pad * 2),
+                    new Point(art.X + pad, art.Y + art.Height * 0.70));
+                var catalog = T($"ANLG · {Math.Abs(hash) % 900 + 100:000}", Math.Max(5.2, art.Width * 0.031), A(accent, 0.58));
+                ctx.DrawText(catalog, new Point(art.X + pad, art.Bottom - pad - catalog.Height));
+                var side = T("STEREO · 12 IN", Math.Max(4.8, art.Width * 0.028), A(accent, 0.40));
+                ctx.DrawText(side, new Point(art.Right - pad - side.Width, art.Bottom - pad - side.Height));
             }
 
             if (depth > 0)
             {
-                ctx.DrawRectangle(new SolidColorBrush(Color.Parse("#120d09"), 0.50 - depth * 0.10), null, art);
+                ctx.DrawRectangle(new SolidColorBrush(Color.Parse("#120d09"), 0.46 - depth * 0.10), null, art);
             }
         }
 
@@ -1545,74 +1915,7 @@ public sealed partial class DeckView : Control
             center, radius - 2.4, radius - 2.4);
     }
 
-    // ─────────────────────────── 设备与铭牌 ───────────────────────────    // ─────────────────────────── 设备与铭牌 ───────────────────────────
-
-    private void DrawDevices(DrawingContext ctx)
-    {
-        if (_m.Devices.Width <= 0)
-        {
-            return;
-        }
-
-        var box = _m.Devices;
-        var s = _m.TextScale;
-
-        ctx.DrawRectangle(new LinearGradientBrush
-        {
-            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-            EndPoint = new RelativePoint(0.7, 1, RelativeUnit.Relative),
-            GradientStops =
-            {
-                new GradientStop(Color.Parse("#1d1712"), 0),
-                new GradientStop(Color.Parse("#120d09"), 0.78),
-                new GradientStop(Color.Parse("#0a0705"), 1)
-            }
-        }, new Pen(new SolidColorBrush(A(PanelInk, 0.14)), 1), box, 8, 8);
-
-        ctx.DrawText(T("同 步 设 备", 9.5 * s, A(PanelInk, 0.82), FontWeight.SemiBold), new Point(box.X + 12, box.Y + 8));
-        var hint = T("进度按最近操作合并", 8 * s, A(PanelInkMuted, 0.74));
-        ctx.DrawText(hint, new Point(box.Right - hint.Width - 12, box.Y + 9));
-
-        var rows = new (string Name, string State, string Detail, bool Active)[]
-        {
-            ("桌面 · " + _skin.Name, "本机", "正在播放", true),
-            ("手机", "已同步", "8 秒前接管", false),
-            ("浏览器", "已同步", "刚刚", false)
-        };
-
-        var rowH = (box.Height - 30 * s) / rows.Length;
-        for (var i = 0; i < rows.Length; i++)
-        {
-            var row = new Rect(box.X + 8, box.Y + 26 * s + i * rowH, box.Width - 16, rowH - 2);
-            if (rows[i].Active)
-            {
-                ctx.DrawRectangle(new LinearGradientBrush
-                {
-                    StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-                    EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
-                    GradientStops =
-                    {
-                        new GradientStop(A(_skin.Accent, 0.16), 0),
-                        new GradientStop(A(_skin.Accent, 0.01), 1)
-                    }
-                }, null, row, 4, 4);
-            }
-
-            var dot = new Point(row.X + 10, row.Center.Y);
-            var dotColor = rows[i].Active ? _skin.Accent : Color.Parse("#8fe89b");
-            for (var k = 5; k >= 1; k--)
-            {
-                ctx.DrawEllipse(new SolidColorBrush(dotColor, 0.06), null, dot, k * 1.1, k * 1.1);
-            }
-
-            ctx.DrawEllipse(new SolidColorBrush(dotColor), null, dot, 2.8, 2.8);
-            ctx.DrawText(T(rows[i].Name, 11 * s, A(PanelInk, rows[i].Active ? 0.97 : 0.84),
-                rows[i].Active ? FontWeight.SemiBold : FontWeight.Normal), new Point(row.X + 22, row.Y + 1));
-            ctx.DrawText(T(rows[i].Detail, 8 * s, A(PanelInkMuted, 0.74)), new Point(row.X + 22, row.Y + 15 * s));
-            var state = T(rows[i].State, 9 * s, rows[i].Active ? A(_skin.Accent, 0.95) : A(PanelInkMuted, 0.86));
-            ctx.DrawText(state, new Point(row.Right - state.Width - 6, row.Y + 6));
-        }
-    }
+    // ─────────────────────────── 铭　牌 ───────────────────────────
 
     private void DrawNamePlate(DrawingContext ctx)
     {
@@ -1692,64 +1995,87 @@ public sealed partial class DeckView : Control
             return;
         }
 
-        if (Point.Distance(_heartCenter, p) < 18)
-        {
-            _session.ToggleFavorite();
-            e.Handled = true;
-            return;
-        }
-
         if (Point.Distance(_m.HeaderButton, p) < _m.HeaderButtonRadius + 6)
         {
-            _drawerOpen = !_drawerOpen;
+            _playlistOpen = !_playlistOpen;
+            _shelfOpen = false;
+            _searchOn = false;
             _eqPanelOpen = false;
             e.Handled = true;
+            InvalidateVisual();
             return;
         }
 
-        if (_drawer > 0.5)
+        // 唱片柜盖在播放列表上面，先吃点击
+        if (_shelfOpen && _panelT > 0.5)
         {
-            if (_drawerBack.Contains(p))
+            foreach (var (card, album) in _shelfCards)
             {
-                _drawerOpen = false;
+                if (!card.Inflate(10).Contains(p))
+                {
+                    continue;
+                }
+
+                _albumFocus = album;
+                _shelfOpen = false;
+                _panelScroll = 0;
                 e.Handled = true;
+                InvalidateVisual();
+                return;
+            }
+
+            _shelfOpen = false;
+            e.Handled = true;
+            InvalidateVisual();
+            return;
+        }
+
+        if (_panelT > 0.5)
+        {
+            if (_panelBack.Contains(p))
+            {
+                _playlistOpen = false;
+                _searchOn = false;
+                e.Handled = true;
+                InvalidateVisual();
                 return;
             }
 
             var panel = _m.Drawer;
             if (!panel.Contains(p))
             {
-                _drawerOpen = false;
+                _playlistOpen = false;
+                _searchOn = false;
                 e.Handled = true;
+                InvalidateVisual();
                 return;
             }
 
-            for (var i = 0; i < _drawerButtons.Length; i++)
+            for (var i = 0; i < _panelButtons.Length && i < PanelIcons.Length; i++)
             {
-                if (!_drawerButtons[i].Inflate(4).Contains(p))
+                if (!_panelButtons[i].Inflate(4).Contains(p))
                 {
                     continue;
                 }
 
-                switch (DrawerIcons[i])
+                switch (PanelIcons[i])
                 {
-                    case DrawerIcon.PlayAlbum:
-                        var albumName = _session.Current?.Album;
-                        var first = _session.Library.Playlist
-                            .Select((track, index) => (track, index))
-                            .FirstOrDefault(pair => albumName is not null && pair.track.Album == albumName);
-                        if (first.track is not null)
-                        {
-                            _session.Select(first.index);
-                        }
-
-                        _drawerOpen = false;
+                    case PanelIcon.Search:
+                        _searchOn = !_searchOn;
+                        _searchText = string.Empty;
+                        _panelScroll = 0;
                         break;
-                    case DrawerIcon.Favorite:
-                        _session.ToggleFavorite();
+                    case PanelIcon.Shelf:
+                        _shelfOpen = true;
+                        break;
+                    case PanelIcon.Record:
+                        _albumFocus = null;
+                        _searchOn = false;
+                        _searchText = string.Empty;
+                        EnsurePanelVisible(_session.CurrentIndex);
                         break;
                     default:
-                        _drawerOpen = false;
+                        _editMode = !_editMode;
                         break;
                 }
 
@@ -1758,7 +2084,38 @@ public sealed partial class DeckView : Control
                 return;
             }
 
-            foreach (var (hitRect, trackIndex) in _drawerRows)
+            if (_searchOn && _searchClose.Contains(p))
+            {
+                _searchOn = false;
+                _searchText = string.Empty;
+                e.Handled = true;
+                InvalidateVisual();
+                return;
+            }
+
+            if (_searchField.Contains(p))
+            {
+                _searchOn = true;
+                e.Handled = true;
+                InvalidateVisual();
+                return;
+            }
+
+            // 编辑模式下的移除键
+            foreach (var (key, rect) in _rowKills)
+            {
+                if (!_editMode || !rect.Inflate(3).Contains(p))
+                {
+                    continue;
+                }
+
+                _session.RemoveAt(key.Index);
+                e.Handled = true;
+                InvalidateVisual();
+                return;
+            }
+
+            foreach (var (hitRect, trackIndex) in _panelRowHits)
             {
                 if (!hitRect.Contains(p))
                 {
@@ -1766,8 +2123,10 @@ public sealed partial class DeckView : Control
                 }
 
                 _session.Select(trackIndex);
-                _drawerOpen = false;
+                _playlistOpen = false;
+                _searchOn = false;
                 e.Handled = true;
+                InvalidateVisual();
                 return;
             }
 
@@ -1793,7 +2152,19 @@ public sealed partial class DeckView : Control
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {
         base.OnPointerWheelChanged(e);
-        if (_drawer > 0.01 || !_m.List.Inflate(6).Contains(e.GetPosition(this)))
+        if (_panelT > 0.5)
+        {
+            var step = e.Delta.Y > 0 ? -1 : 1;
+            var rowH = (Layout == DeckLayout.Phone ? 42 : 44) * _m.TextScale;
+            var rows = Math.Max(1, (int)((_m.Drawer.Height - 140 * _m.TextScale) / rowH));
+            var count = _session.Library.Playlist.Count(t => _albumFocus is null || t.Album == _albumFocus);
+            _panelScroll = Math.Clamp(_panelScroll + step, 0, Math.Max(0, count - rows));
+            InvalidateVisual();
+            e.Handled = true;
+            return;
+        }
+
+        if (_m.List.Width <= 0 || !_m.List.Inflate(6).Contains(e.GetPosition(this)))
         {
             return;
         }
@@ -1823,8 +2194,33 @@ public sealed partial class DeckView : Control
             case Key.Down: _session.Select(Math.Min(_session.Library.Playlist.Count - 1, _session.CurrentIndex + 1)); break;
             case Key.T: CycleSkin(); break;
             case Key.D:
-                _drawerOpen = !_drawerOpen;
+                _playlistOpen = !_playlistOpen;
+                _shelfOpen = false;
+                _searchOn = false;
                 _eqPanelOpen = false;
+                break;
+            case Key.Escape:
+                if (_shelfOpen)
+                {
+                    _shelfOpen = false;
+                }
+                else if (_playlistOpen)
+                {
+                    _playlistOpen = false;
+                    _searchOn = false;
+                }
+                else if (_eqPanelOpen)
+                {
+                    _eqPanelOpen = false;
+                }
+
+                break;
+            case Key.Back:
+                if (_searchOn && _searchText.Length > 0)
+                {
+                    _searchText = _searchText[..^1];
+                }
+
                 break;
             case Key.G: _session.ToggleRepeat(); break;
             case Key.R: _session.ToggleShuffle(); break;
@@ -1837,6 +2233,20 @@ public sealed partial class DeckView : Control
             default: return;
         }
 
+        e.Handled = true;
+        InvalidateVisual();
+    }
+
+    protected override void OnTextInput(TextInputEventArgs e)
+    {
+        base.OnTextInput(e);
+        if (!_searchOn || _panelT < 0.5 || string.IsNullOrEmpty(e.Text))
+        {
+            return;
+        }
+
+        _searchText += e.Text;
+        _panelScroll = 0;
         e.Handled = true;
         InvalidateVisual();
     }
