@@ -50,23 +50,23 @@ public sealed class DeckMetrics
         Width = 1440,
         Height = 900,
         Chassis = new Rect(70, 60, 1300, 780),
-        PlatterCenter = new Point(1105, 400),
-        PlatterRadius = 182,
-        ArmPivot = new Point(1319, 300),
-        Now = new Rect(130, 168, 400, 132),
-        Seek = new Rect(130, 318, 400, 12),
-        Keys = new Rect(130, 352, 400, 62),
-        KeyWidth = 72,
-        KeyHeight = 62,
-        KeyGap = 10,
-        List = new Rect(560, 158, 350, 600),
-        Rows = 10,
-        Devices = new Rect(130, 470, 400, 120),
-        NamePlate = new Rect(130, 764, 300, 46),
+        PlatterCenter = new Point(1000, 344),
+        PlatterRadius = 252,
+        ArmPivot = new Point(1291, 206),
+        Now = new Rect(130, 148, 390, 132),
+        Seek = new Rect(130, 298, 390, 12),
+        Keys = new Rect(130, 332, 390, 64),
+        KeyWidth = 70,
+        KeyHeight = 64,
+        KeyGap = 8,
+        List = new Rect(130, 428, 390, 352),
+        Rows = 7,
+        Devices = new Rect(748, 616, 402, 148),
+        NamePlate = new Rect(748, 782, 300, 44),
         BrandAnchor = new Point(206, 82),
         HeaderButton = new Point(140, 104),
         HeaderButtonRadius = 26,
-        Drawer = new Rect(70, 60, 480, 780),
+        Drawer = new Rect(70, 60, 620, 780),
         ChipAnchor = new Point(1340, 92),
         TextScale = 1.0
     };
@@ -156,6 +156,9 @@ public sealed class DeckView : Control
     private bool _drawerOpen;
     private Rect _drawerBack;
     private Rect _drawerSleeve;
+    private Rect[] _drawerButtons = Array.Empty<Rect>();
+    private readonly List<(Rect Row, int Index)> _drawerRows = new();
+    private int _listScroll;
     private Point _heartCenter;
     private DateTime _lastReport = DateTime.UtcNow;
 
@@ -882,6 +885,7 @@ public sealed class DeckView : Control
     {
         var lib = _m.List;
         var s = _m.TextScale;
+        var tracksCount = _session.Library.Playlist.Count;
 
         ctx.DrawRectangle(new SolidColorBrush(Color.Parse("#000000"), 0.42), null,
             new Rect(lib.X + 1, lib.Y + 3, lib.Width, lib.Height), 10, 10);
@@ -913,6 +917,18 @@ public sealed class DeckView : Control
         var count = T($"{_session.Library.Playlist.Count} 首", 9 * s, A(PanelInkMuted, 0.86));
         ctx.DrawText(count, new Point(glass.Right - count.Width - 10, glass.Y + 10));
 
+        if (tracksCount > _m.Rows)
+        {
+            var trackTop = glass.Y + 34 * s;
+            var trackH = glass.Bottom - trackTop - 4;
+            var thumbH = trackH * _m.Rows / tracksCount;
+            var thumbY = trackTop + (trackH - thumbH) * _listScroll / (tracksCount - _m.Rows);
+            ctx.DrawRectangle(new SolidColorBrush(A(PanelInk, 0.10)), null,
+                new Rect(glass.Right - 4, trackTop, 2.4, trackH), 1.2, 1.2);
+            ctx.DrawRectangle(new SolidColorBrush(A(_skin.Accent, 0.55)), null,
+                new Rect(glass.Right - 4, thumbY, 2.4, thumbH), 1.2, 1.2);
+        }
+
         ctx.DrawLine(new Pen(new SolidColorBrush(A(PanelInk, 0.12)), 1),
             new Point(glass.X + 8, glass.Y + 30 * s), new Point(glass.Right - 8, glass.Y + 30 * s));
 
@@ -922,9 +938,10 @@ public sealed class DeckView : Control
 
         using (ctx.PushClip(new Rect(glass.X + 2, top, glass.Width - 4, glass.Height - (top - glass.Y) - 4)))
         {
-            for (var i = 0; i < tracks.Count && i < _m.Rows; i++)
+            var from = Math.Clamp(_listScroll, 0, Math.Max(0, tracks.Count - _m.Rows));
+            for (var i = from; i < tracks.Count && i < from + _m.Rows; i++)
             {
-                DrawRow(ctx, tracks[i], i, new Rect(glass.X + 4, top + i * rowH, glass.Width - 8, rowH - 2), s);
+                DrawRow(ctx, tracks[i], i, new Rect(glass.X + 4, top + (i - from) * rowH, glass.Width - 8, rowH - 2), s);
             }
         }
     }
@@ -966,16 +983,31 @@ public sealed class DeckView : Control
         ctx.DrawText(dur, new Point(row.Right - dur.Width - 8, row.Y + (twoLine ? 9 : row.Height / 2 - 5)));
     }
 
+    private void EnsureVisible(int index)
+    {
+        var total = _session.Library.Playlist.Count;
+        var maxScroll = Math.Max(0, total - _m.Rows);
+        if (index < _listScroll)
+        {
+            _listScroll = Math.Clamp(index, 0, maxScroll);
+        }
+        else if (index >= _listScroll + _m.Rows)
+        {
+            _listScroll = Math.Clamp(index - _m.Rows + 1, 0, maxScroll);
+        }
+    }
+
     private int RowAt(Point p)
     {
         var glass = _m.List.Deflate(8);
         var top = glass.Y + 34 * _m.TextScale;
         var rowH = (glass.Bottom - top - 4) / _m.Rows;
+        var from = Math.Clamp(_listScroll, 0, Math.Max(0, _session.Library.Playlist.Count - _m.Rows));
         for (var i = 0; i < _m.Rows; i++)
         {
-            if (new Rect(glass.X + 4, top + i * rowH, glass.Width - 8, rowH).Contains(p) && i < _session.Library.Playlist.Count)
+            if (new Rect(glass.X + 4, top + i * rowH, glass.Width - 8, rowH).Contains(p) && from + i < _session.Library.Playlist.Count)
             {
-                return i;
+                return from + i;
             }
         }
 
@@ -1089,17 +1121,17 @@ public sealed class DeckView : Control
 
         ctx.DrawGeometry(null, new Pen(new SolidColorBrush(Color.Parse("#d8c9a4")), 2.2 * s) { LineCap = PenLineCap.Round }, chevron);
 
-        var leftW = panel.Width * (Layout == DeckLayout.Phone ? 0.52 : 0.46);
+        var leftW = panel.Width * (Layout == DeckLayout.Phone ? 0.56 : 0.55);
         var dividerX = panel.X + leftW;
 
         // 叠放的封套：后面两张偏一截、压一层雾，前面一张是当前专辑
-        var stackSide = Math.Min(leftW - 52 * s, panel.Height * 0.50);
-        var stackX = panel.X + (leftW - stackSide) / 2;
-        var stackY = panel.Y + 104 * s;
+        var stackSide = Math.Min(leftW - 76 * s, panel.Height * 0.40);
+        var stackX = panel.X + 20 * s;
+        var stackY = panel.Y + 98 * s;
         var covers = new[] { 2, 1, 0 };
         foreach (var offset in covers)
         {
-            var art = new Rect(stackX + offset * 10 * s, stackY - offset * 13 * s, stackSide, stackSide);
+            var art = new Rect(stackX + offset * 24 * s, stackY - offset * 26 * s, stackSide, stackSide);
             DrawCover(ctx, art, offset, s);
             if (offset == 0)
             {
@@ -1120,30 +1152,171 @@ public sealed class DeckView : Control
         ctx.DrawText(T($"{count} 首 · 33 ⅓ RPM", 9 * s, A(PanelInkMuted, 0.78)),
             new Point(panel.X + 24 * s, infoTop + 50 * s));
 
+        // 版面信息：介质、总时长，和参考图的封套说明同一层
+        var total = TimeSpan.FromTicks(_session.Library.Playlist
+            .Where(t => t.Album == album)
+            .Sum(t => t.Duration.Ticks));
+        ctx.DrawText(T($"12 吋黑胶 · 共 {Format(total)}", 8.5 * s, A(PanelInkMuted, 0.62)),
+            new Point(panel.X + 24 * s, infoTop + 68 * s));
+
+
+        // 面板下缘的转速印，压住左栏的空档
+        var sealC = new Point(panel.X + 92 * s, panel.Bottom - 120 * s);
+        var sealR = 40 * s;
+        var sealInk = A(_skin.Accent, 0.72);
+        ctx.DrawEllipse(null, new Pen(new SolidColorBrush(sealInk, 0.55), 1.2), sealC, sealR, sealR);
+        ctx.DrawEllipse(null, new Pen(new SolidColorBrush(sealInk, 0.35), 1), sealC, sealR - 5.5 * s, sealR - 5.5 * s);
+        var rpm = T("33 ⅓", 15 * s, sealInk, FontWeight.SemiBold);
+        ctx.DrawText(rpm, new Point(sealC.X - rpm.Width / 2, sealC.Y - 12 * s));
+        var rpmSub = T("R P M", 7 * s, A(_skin.Accent, 0.52));
+        ctx.DrawText(rpmSub, new Point(sealC.X - rpmSub.Width / 2, sealC.Y + 6 * s));
+        var rpmFoot = T("ANLG PRESS", 5.5 * s, A(_skin.Accent, 0.42));
+        ctx.DrawText(rpmFoot, new Point(sealC.X - rpmFoot.Width / 2, sealC.Y + 20 * s));
+
+        // 底部四枚圆钮：播放整张、收藏、回到正在播放、收起，和参考图一样挂在封套信息下面
+        var buttonY = Math.Min(infoTop + 120 * s, panel.Bottom - 64 * s);
+        var buttonR = 21 * s;
+        var buttonStep = buttonR * 2 + 20 * s;
+        var buttonX = panel.X + 30 * s;
+        _drawerButtons = new Rect[DrawerIcons.Length];
+        for (var i = 0; i < DrawerIcons.Length; i++)
+        {
+            var center = new Point(buttonX + buttonR + i * buttonStep, buttonY);
+            _drawerButtons[i] = new Rect(center.X - buttonR, center.Y - buttonR, buttonR * 2, buttonR * 2);
+            var lit = i == 1 && _session.Current is { } cur && _session.Library.IsFavorite(cur.Id);
+            DrawRoundButton(ctx, center, buttonR, lit);
+            DrawDrawerIcon(ctx, center, buttonR, DrawerIcons[i], s, lit);
+        }
+
         // 分隔与曲目列
-        ctx.DrawLine(new Pen(new SolidColorBrush(A(_skin.Ink, 0.14)), 1),
+        ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.55), 2.4),
             new Point(dividerX, panel.Y + 30 * s), new Point(dividerX, panel.Bottom - 30 * s));
+        ctx.DrawLine(new Pen(new SolidColorBrush(A(_skin.Ink, 0.10)), 1),
+            new Point(dividerX + 2.2, panel.Y + 30 * s), new Point(dividerX + 2.2, panel.Bottom - 30 * s));
+        for (var i = 1; i <= 6; i++)
+        {
+            ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#000000"), 0.05 - i * 0.007), 2.2),
+                new Point(dividerX + 2.2 + i * 3, panel.Y + 30 * s), new Point(dividerX + 2.2 + i * 3, panel.Bottom - 30 * s));
+        }
 
-        var listX = dividerX + 24 * s;
-        var listW = panel.Right - 24 * s - listX;
-        ctx.DrawText(T("专 辑 曲 目", 9.5 * s, A(PanelInkMuted, 0.88)), new Point(listX, panel.Y + 46 * s));
+        var listX = dividerX + 22 * s;
+        var listW = panel.Right - 22 * s - listX;
 
-        var rowsTop = panel.Y + 74 * s;
-        var rowH = Math.Min(50 * s, (panel.Bottom - 76 * s - rowsTop) / Math.Max(count, 1));
-        var items = _session.Library.Playlist
+        // 右栏表头：专辑名、曲目数，然后是这张专辑的曲目
+        ctx.DrawText(T(album, 15 * s, A(_skin.Ink, 0.95), FontWeight.SemiBold, TextAlignment.Left, listW),
+            new Point(listX, panel.Y + 38 * s));
+        ctx.DrawText(T($"{count} 首 · 点按切歌", 8.5 * s, A(PanelInkMuted, 0.74)),
+            new Point(listX, panel.Y + 60 * s));
+        ctx.DrawLine(new Pen(new SolidColorBrush(A(_skin.Ink, 0.13)), 1),
+            new Point(listX, panel.Y + 78 * s), new Point(panel.Right - 22 * s, panel.Y + 78 * s));
+
+        var rowH = 46 * s;
+        var limit = panel.Bottom - 46 * s;
+        var y = panel.Y + 90 * s;
+        _drawerRows.Clear();
+
+        var albumItems = _session.Library.Playlist
             .Select((track, index) => (track, index))
             .Where(pair => pair.track.Album == album)
             .ToList();
+        var otherItems = _session.Library.Playlist
+            .Select((track, index) => (track, index))
+            .Where(pair => pair.track.Album != album)
+            .ToList();
 
-        for (var i = 0; i < items.Count; i++)
+        var order = 1;
+        foreach (var (track, index) in albumItems)
         {
-            var row = new Rect(listX, rowsTop + i * rowH, listW, rowH - 2);
-            if (row.Bottom > panel.Bottom - 40 * s)
+            if (y + rowH > limit)
             {
                 break;
             }
 
-            DrawDrawerRow(ctx, items[i].track, items[i].index, i, row, s);
+            var row = new Rect(listX, y, listW, rowH - 4);
+            DrawDrawerRow(ctx, track, index, order++, row, s);
+            _drawerRows.Add((row, index));
+            y += rowH;
+        }
+
+        // 这张专辑曲目少，下面续上柜里其它唱片，右栏不留空
+        if (otherItems.Count > 0 && y + rowH + 16 * s <= limit)
+        {
+            y += 8 * s;
+            ctx.DrawText(T("其 它 曲 目", 8.5 * s, A(PanelInkMuted, 0.64)), new Point(listX, y));
+            y += 20 * s;
+            order = 1;
+            foreach (var (track, index) in otherItems)
+            {
+                if (y + rowH > limit)
+                {
+                    break;
+                }
+
+                var row = new Rect(listX, y, listW, rowH - 4);
+                DrawDrawerRow(ctx, track, index, order++, row, s);
+                _drawerRows.Add((row, index));
+                y += rowH;
+            }
+        }
+    }
+
+
+    private enum DrawerIcon
+    {
+        PlayAlbum,
+        Favorite,
+        Locate,
+        Collapse
+    }
+
+    private static readonly DrawerIcon[] DrawerIcons =
+    {
+        DrawerIcon.PlayAlbum,
+        DrawerIcon.Favorite,
+        DrawerIcon.Locate,
+        DrawerIcon.Collapse
+    };
+
+    private static void DrawDrawerIcon(DrawingContext ctx, Point center, double radius, DrawerIcon icon, double s, bool lit)
+    {
+        var brush = new SolidColorBrush(Color.Parse(lit ? "#f0d29a" : "#d8c9a4"));
+        var k = radius * 0.52;
+        switch (icon)
+        {
+            case DrawerIcon.PlayAlbum:
+                ctx.DrawGeometry(brush, null, Poly(
+                    new Point(center.X - k * 0.55, center.Y - k),
+                    new Point(center.X + k * 0.85, center.Y),
+                    new Point(center.X - k * 0.55, center.Y + k)));
+                break;
+            case DrawerIcon.Favorite:
+                var heart = new StreamGeometry();
+                using (var gc = heart.Open())
+                {
+                    gc.BeginFigure(new Point(center.X, center.Y + k * 0.80), true);
+                    gc.CubicBezierTo(
+                        new Point(center.X - k * 1.20, center.Y + k * 0.02),
+                        new Point(center.X - k * 0.62, center.Y - k * 1.00),
+                        new Point(center.X, center.Y - k * 0.32));
+                    gc.CubicBezierTo(
+                        new Point(center.X + k * 0.62, center.Y - k * 1.00),
+                        new Point(center.X + k * 1.20, center.Y + k * 0.02),
+                        new Point(center.X, center.Y + k * 0.80));
+                    gc.EndFigure(true);
+                }
+
+                ctx.DrawGeometry(lit ? brush : null, new Pen(brush, 1.5), heart);
+                break;
+            case DrawerIcon.Locate:
+                ctx.DrawEllipse(null, new Pen(brush, 1.5), center, k * 0.92, k * 0.92);
+                ctx.DrawEllipse(brush, null, center, k * 0.34, k * 0.34);
+                break;
+            case DrawerIcon.Collapse:
+                ctx.DrawGeometry(brush, null, Poly(
+                    new Point(center.X - k, center.Y - k * 0.34),
+                    new Point(center.X, center.Y + k * 0.60),
+                    new Point(center.X + k, center.Y - k * 0.34)));
+                break;
         }
     }
 
@@ -1265,17 +1438,23 @@ public sealed class DeckView : Control
             // 封套下沿压暗 + 书名
             ctx.DrawRectangle(new LinearGradientBrush
             {
-                StartPoint = new RelativePoint(0, 0.55, RelativeUnit.Relative),
+                StartPoint = new RelativePoint(0, 0.50, RelativeUnit.Relative),
                 EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
                 GradientStops =
                 {
                     new GradientStop(A(Color.Parse("#000000"), 0), 0),
-                    new GradientStop(A(Color.Parse("#000000"), 0.55), 1)
+                    new GradientStop(A(Color.Parse("#000000"), 0.62), 1)
                 }
             }, null, art);
 
-            ctx.DrawText(T("ANLG", Math.Max(6, art.Width * 0.045), A(accent, 0.70)),
-                new Point(art.X + 10, art.Y + 10));
+            if (depth == 0)
+            {
+                ctx.DrawRectangle(null, new Pen(new SolidColorBrush(A(accent, 0.28)), 1), art.Deflate(art.Width * 0.05), 2, 2);
+                ctx.DrawText(T(album, Math.Max(7, art.Width * 0.075), A(accent, 0.95), FontWeight.SemiBold,
+                    TextAlignment.Left, art.Width - art.Width * 0.16), new Point(art.X + art.Width * 0.08, art.Y + art.Height * 0.74));
+                ctx.DrawText(T("ANLG MUSIC", Math.Max(5.5, art.Width * 0.032), A(accent, 0.62)),
+                    new Point(art.X + art.Width * 0.08, art.Y + art.Height * 0.87));
+            }
 
             if (depth > 0)
             {
@@ -1490,28 +1669,51 @@ public sealed class DeckView : Control
                 return;
             }
 
-            var s = _m.TextScale;
-            var leftW = panel.Width * (Layout == DeckLayout.Phone ? 0.52 : 0.46);
-            var dividerX = panel.X + leftW;
-            var listX = dividerX + 24 * s;
-            var album = _session.Current?.Album ?? string.Empty;
-            var items = _session.Library.Playlist
-                .Select((track, index) => (track, index))
-                .Where(pair => pair.track.Album == album)
-                .ToList();
-            var rowsTop = panel.Y + 74 * s;
-            var rowH = Math.Min(50 * s, (panel.Bottom - 76 * s - rowsTop) / Math.Max(items.Count, 1));
-
-            for (var i = 0; i < items.Count; i++)
+            for (var i = 0; i < _drawerButtons.Length; i++)
             {
-                var hitRect = new Rect(listX, rowsTop + i * rowH, panel.Right - 24 * s - listX, rowH - 2);
-                if (hitRect.Contains(p))
+                if (!_drawerButtons[i].Inflate(4).Contains(p))
                 {
-                    _session.Select(items[i].index);
-                    _drawerOpen = false;
-                    e.Handled = true;
-                    return;
+                    continue;
                 }
+
+                switch (DrawerIcons[i])
+                {
+                    case DrawerIcon.PlayAlbum:
+                        var albumName = _session.Current?.Album;
+                        var first = _session.Library.Playlist
+                            .Select((track, index) => (track, index))
+                            .FirstOrDefault(pair => albumName is not null && pair.track.Album == albumName);
+                        if (first.track is not null)
+                        {
+                            _session.Select(first.index);
+                        }
+
+                        _drawerOpen = false;
+                        break;
+                    case DrawerIcon.Favorite:
+                        _session.ToggleFavorite();
+                        break;
+                    default:
+                        _drawerOpen = false;
+                        break;
+                }
+
+                e.Handled = true;
+                InvalidateVisual();
+                return;
+            }
+
+            foreach (var (hitRect, trackIndex) in _drawerRows)
+            {
+                if (!hitRect.Contains(p))
+                {
+                    continue;
+                }
+
+                _session.Select(trackIndex);
+                _drawerOpen = false;
+                e.Handled = true;
+                return;
             }
 
             return;
@@ -1521,8 +1723,30 @@ public sealed class DeckView : Control
         if (row >= 0)
         {
             _session.Select(row);
+            EnsureVisible(row);
             e.Handled = true;
         }
+    }
+
+    protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
+    {
+        base.OnPointerWheelChanged(e);
+        if (_drawer > 0.01 || !_m.List.Inflate(6).Contains(e.GetPosition(this)))
+        {
+            return;
+        }
+
+        var total = _session.Library.Playlist.Count;
+        var maxScroll = Math.Max(0, total - _m.Rows);
+        var delta = e.Delta.Y > 0 ? -1 : 1;
+        var next = Math.Clamp(_listScroll + delta, 0, maxScroll);
+        if (next != _listScroll)
+        {
+            _listScroll = next;
+            InvalidateVisual();
+        }
+
+        e.Handled = true;
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
@@ -1555,6 +1779,7 @@ public sealed class DeckView : Control
         {
             ft.MaxTextWidth = maxWidth;
             ft.TextAlignment = align;
+            ft.Trimming = TextTrimming.CharacterEllipsis;
         }
 
         return ft;
