@@ -17,6 +17,11 @@ public interface IAudioEngine : IDisposable
     /// <summary>频谱包络，0..1，按频段取值，用于推 VU 表指针。</summary>
     double Level(int band);
 
+    /// <summary>下发 8 段均衡增益（dB）。不支持的引擎默认忽略。</summary>
+    void SetEq(double[] gainsDb)
+    {
+    }
+
     void Load(string uri, TimeSpan duration);
     void Play();
     void Pause();

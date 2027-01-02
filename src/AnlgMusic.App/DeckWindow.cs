@@ -31,6 +31,14 @@ public sealed class DeckWindow : Window
 
         Content = viewbox;
         Opened += (_, _) => deck.Focus();
+
+        // 面板上的方形小钮：沉浸全屏与普通窗口来回切
+        deck.FullscreenRequested += () =>
+        {
+            WindowState = WindowState == WindowState.FullScreen
+                ? WindowState.Normal
+                : WindowState.FullScreen;
+        };
     }
 
     public DeckView? DeckControl => (Content as Viewbox)?.Child as DeckView;

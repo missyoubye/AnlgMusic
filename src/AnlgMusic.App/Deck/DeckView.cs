@@ -45,6 +45,19 @@ public sealed class DeckMetrics
     public required Point ChipAnchor { get; init; }
     public required double TextScale { get; init; }
 
+    // 控制区：两颗方形小钮、均衡旋钮、三个拨动开关、三个圆钮、竖直音量推子。
+    // 小屏放不下时就留空（Rect 宽高为 0），绘制侧按 0 跳过。
+    public Point MiniButtonA { get; init; }
+    public Point MiniButtonB { get; init; }
+    public double MiniButtonSize { get; init; } = 44;
+    public Point KnobCenter { get; init; }
+    public double KnobRadius { get; init; }
+    public Rect SwitchStack { get; init; }
+    public double SwitchUnitHeight { get; init; } = 44;
+    public Point[] RoundButtons { get; init; } = Array.Empty<Point>();
+    public double RoundButtonRadius { get; init; }
+    public Rect Fader { get; init; }
+
     public static readonly DeckMetrics Desk = new()
     {
         Width = 1440,
@@ -54,12 +67,12 @@ public sealed class DeckMetrics
         PlatterRadius = 252,
         ArmPivot = new Point(1291, 206),
         Now = new Rect(130, 148, 390, 132),
-        Seek = new Rect(130, 298, 390, 12),
-        Keys = new Rect(130, 332, 390, 64),
-        KeyWidth = 70,
-        KeyHeight = 64,
-        KeyGap = 8,
-        List = new Rect(130, 428, 390, 352),
+        Seek = new Rect(130, 296, 390, 12),
+        Keys = new Rect(130, 320, 390, 74),
+        KeyWidth = 122,
+        KeyHeight = 74,
+        KeyGap = 12,
+        List = new Rect(130, 410, 390, 370),
         Rows = 7,
         Devices = new Rect(748, 616, 402, 148),
         NamePlate = new Rect(748, 782, 300, 44),
@@ -68,7 +81,17 @@ public sealed class DeckMetrics
         HeaderButtonRadius = 26,
         Drawer = new Rect(70, 60, 620, 780),
         ChipAnchor = new Point(1340, 92),
-        TextScale = 1.0
+        TextScale = 1.0,
+        MiniButtonA = new Point(546, 166),
+        MiniButtonB = new Point(600, 166),
+        MiniButtonSize = 44,
+        KnobCenter = new Point(596, 296),
+        KnobRadius = 58,
+        SwitchStack = new Rect(534, 384, 196, 128),
+        SwitchUnitHeight = 40,
+        RoundButtons = new[] { new Point(566, 548), new Point(626, 548), new Point(686, 548) },
+        RoundButtonRadius = 27,
+        Fader = new Rect(1304, 330, 16, 330)
     };
 
     public static readonly DeckMetrics Tablet = new()
@@ -82,9 +105,9 @@ public sealed class DeckMetrics
         Now = new Rect(90, 464, 500, 100),
         Seek = new Rect(90, 572, 500, 12),
         Keys = new Rect(90, 602, 460, 58),
-        KeyWidth = 84,
+        KeyWidth = 146,
         KeyHeight = 58,
-        KeyGap = 10,
+        KeyGap = 11,
         List = new Rect(618, 456, 330, 210),
         Rows = 5,
         Devices = default,
@@ -94,7 +117,17 @@ public sealed class DeckMetrics
         HeaderButtonRadius = 23,
         Drawer = new Rect(36, 36, 520, 696),
         ChipAnchor = new Point(956, 62),
-        TextScale = 0.92
+        TextScale = 0.92,
+        MiniButtonA = new Point(752, 96),
+        MiniButtonB = new Point(806, 96),
+        MiniButtonSize = 36,
+        KnobCenter = new Point(802, 180),
+        KnobRadius = 42,
+        SwitchStack = new Rect(740, 252, 180, 120),
+        SwitchUnitHeight = 38,
+        RoundButtons = new[] { new Point(774, 400), new Point(830, 400), new Point(886, 400) },
+        RoundButtonRadius = 20,
+        Fader = new Rect(952, 120, 12, 240)
     };
 
     public static readonly DeckMetrics Phone = new()
@@ -102,25 +135,35 @@ public sealed class DeckMetrics
         Width = 390,
         Height = 844,
         Chassis = new Rect(10, 10, 370, 824),
-        PlatterCenter = new Point(195, 224),
-        PlatterRadius = 130,
-        ArmPivot = new Point(318, 104),
-        Now = new Rect(26, 372, 338, 90),
-        Seek = new Rect(26, 466, 338, 10),
-        Keys = new Rect(26, 498, 344, 56),
-        KeyWidth = 64,
-        KeyHeight = 56,
-        KeyGap = 6,
-        List = new Rect(20, 568, 350, 172),
-        Rows = 4,
+        PlatterCenter = new Point(168, 186),
+        PlatterRadius = 112,
+        ArmPivot = new Point(282, 92),
+        Now = new Rect(26, 710, 338, 74),
+        Seek = new Rect(26, 692, 338, 10),
+        Keys = new Rect(26, 624, 322, 60),
+        KeyWidth = 102,
+        KeyHeight = 60,
+        KeyGap = 8,
+        List = default,
+        Rows = 0,
         Devices = default,
-        NamePlate = new Rect(26, 758, 200, 40),
+        NamePlate = default,
         BrandAnchor = new Point(88, 32),
         HeaderButton = new Point(48, 52),
         HeaderButtonRadius = 19,
         Drawer = new Rect(10, 10, 336, 824),
         ChipAnchor = new Point(362, 44),
-        TextScale = 0.86
+        TextScale = 0.86,
+        MiniButtonA = new Point(186, 320),
+        MiniButtonB = new Point(228, 320),
+        MiniButtonSize = 34,
+        KnobCenter = new Point(78, 344),
+        KnobRadius = 42,
+        SwitchStack = new Rect(30, 416, 300, 128),
+        SwitchUnitHeight = 40,
+        RoundButtons = new[] { new Point(66, 586), new Point(158, 586), new Point(250, 586) },
+        RoundButtonRadius = 24,
+        Fader = new Rect(352, 300, 12, 230)
     };
 
     public static DeckMetrics For(DeckLayout layout) => layout switch
@@ -135,7 +178,7 @@ public sealed class DeckMetrics
 /// 唱盘形态。唱片是主体：黄铜盘沿、黑胶刻纹、材质标签、定长唱臂。
 /// 木纹与皮革取自 LacquerMusic 的实拍素材，三端共用同一套。
 /// </summary>
-public sealed class DeckView : Control
+public sealed partial class DeckView : Control
 {
     private static readonly FontFamily UiFamily =
         new("Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif");
@@ -217,6 +260,7 @@ public sealed class DeckView : Control
         _platterAngle += playing ? 1.4 : 0;
         _needle += (level - _needle) * 0.18;
         _drawer += ((_drawerOpen ? 1 : 0) - _drawer) * 0.20;
+        PushWaveSample(playing ? _session.Engine.Level(3) : 0);
 
         if (DateTime.UtcNow - _lastReport > TimeSpan.FromSeconds(2))
         {
@@ -242,9 +286,11 @@ public sealed class DeckView : Control
         DrawNowPlaying(ctx);
         DrawSeek(ctx);
         DrawKeys(ctx);
+        DrawControls(ctx);
         DrawList(ctx);
         DrawDevices(ctx);
         DrawNamePlate(ctx);
+        DrawEqPanel(ctx);
         DrawDrawer(ctx);
     }
 
@@ -718,10 +764,21 @@ public sealed class DeckView : Control
         var titleTop = box.Y + eyebrow.Height + 9 * s;
         ctx.DrawText(title, new Point(box.X, titleTop));
 
-        var meta = T($"{current.Artist} · {current.Album}", 12 * s, A(_skin.InkMuted, 0.94),
+        var metaText = string.Equals(current.Artist, current.Album, StringComparison.Ordinal)
+            ? current.Artist
+            : $"{current.Artist} · {current.Album}";
+        var meta = T(metaText, 12 * s, A(_skin.InkMuted, 0.94),
             FontWeight.Normal, TextAlignment.Left, box.Width - 46 * s);
         var metaTop = titleTop + Math.Max(title.Height, titleSize * 1.30) + 10 * s;
         ctx.DrawText(meta, new Point(box.X, metaTop));
+
+        if (_lyricsOn && (Layout != DeckLayout.Phone || box.Height > 80))
+        {
+            var line = _session.Lyrics?.LineAt(_session.Position)
+                       ?? "无歌词 · 与音频同名放一份 .lrc 即可";
+            var lyric = T(line, 13 * s, A(_skin.Accent, 0.92), FontWeight.Normal, TextAlignment.Left, box.Width - 8);
+            ctx.DrawText(lyric, new Point(box.X, metaTop + meta.Height + 9 * s));
+        }
 
         var heart = new Point(box.X + meta.Width + 16 * s, metaTop + meta.Height / 2);
         _heartCenter = heart;
@@ -771,20 +828,16 @@ public sealed class DeckView : Control
 
     private static readonly (string Label, KeyIcon Icon)[] KeyDefs =
     {
-        ("回带", KeyIcon.Backward),
-        ("播放", KeyIcon.Play),
-        ("暂停", KeyIcon.Pause),
-        ("停止", KeyIcon.Stop),
-        ("前进", KeyIcon.Forward)
+        ("上一首", KeyIcon.Previous),
+        ("播放", KeyIcon.PlayPause),
+        ("下一首", KeyIcon.Next)
     };
 
     private enum KeyIcon
     {
-        Backward,
-        Play,
-        Pause,
-        Stop,
-        Forward
+        Previous,
+        PlayPause,
+        Next
     }
 
     private Rect KeyRect(int index) =>
@@ -800,12 +853,8 @@ public sealed class DeckView : Control
 
     private void DrawKey(DrawingContext ctx, Rect rect, KeyIcon icon, string? label)
     {
-        var active = icon switch
-        {
-            KeyIcon.Play => _session.IsPlaying,
-            KeyIcon.Pause => !_session.IsPlaying,
-            _ => false
-        };
+        var playing = _session.IsPlaying;
+        var active = icon == KeyIcon.PlayPause && playing;
 
         var body = rect.Translate(new Point(0, active ? 2.2 : 0));
         ctx.DrawRectangle(new SolidColorBrush(Color.Parse("#000000"), 0.45), null, rect.Translate(new Point(1, 3.5)), 8, 8);
@@ -840,41 +889,40 @@ public sealed class DeckView : Control
             }, null, body.Deflate(2.2), 6, 6);
         }
 
-        var ink = _skin == DeckSkin.Silver ? Color.Parse("#23262a") : A(_skin.Ink, active ? 0.95 : 0.80);
-        var c = new Point(body.Center.X, label is null ? body.Center.Y : body.Y + body.Height * 0.40);
-        var k = Math.Min(body.Width, body.Height) * 0.105;
+        var ink = _skin == DeckSkin.Silver ? Color.Parse("#23262a") : A(_skin.Ink, active ? 0.95 : 0.88);
+        var c = new Point(body.Center.X, label is null ? body.Center.Y : body.Y + body.Height * 0.42);
+        var k = Math.Min(body.Width, body.Height) * 0.115;
         var brush = new SolidColorBrush(ink);
 
         switch (icon)
         {
-            case KeyIcon.Play:
-                ctx.DrawGeometry(brush, null, Poly(
-                    new Point(c.X - k * 0.55, c.Y - k), new Point(c.X + k * 0.85, c.Y), new Point(c.X - k * 0.55, c.Y + k)));
+            case KeyIcon.PlayPause when playing:
+                ctx.DrawRectangle(brush, null, new Rect(c.X - k * 0.82, c.Y - k, k * 0.62, k * 2), 1, 1);
+                ctx.DrawRectangle(brush, null, new Rect(c.X + k * 0.20, c.Y - k, k * 0.62, k * 2), 1, 1);
                 break;
-            case KeyIcon.Pause:
-                ctx.DrawRectangle(brush, null, new Rect(c.X - k * 0.78, c.Y - k, k * 0.62, k * 2), 1, 1);
-                ctx.DrawRectangle(brush, null, new Rect(c.X + k * 0.16, c.Y - k, k * 0.62, k * 2), 1, 1);
+            case KeyIcon.PlayPause:
+                ctx.DrawGeometry(brush, null, Poly(
+                    new Point(c.X - k * 0.58, c.Y - k), new Point(c.X + k * 0.90, c.Y), new Point(c.X - k * 0.58, c.Y + k)));
                 break;
-            case KeyIcon.Stop:
-                ctx.DrawRectangle(brush, null, new Rect(c.X - k * 0.75, c.Y - k * 0.75, k * 1.5, k * 1.5), 1.2, 1.2);
+            case KeyIcon.Previous:
+                ctx.DrawRectangle(brush, null, new Rect(c.X - k * 0.98, c.Y - k * 0.92, k * 0.34, k * 1.84), 1, 1);
+                ctx.DrawGeometry(brush, null, Poly(
+                    new Point(c.X + k * 0.92, c.Y - k * 0.92),
+                    new Point(c.X + k * 0.92, c.Y + k * 0.92),
+                    new Point(c.X - k * 0.42, c.Y)));
                 break;
-            case KeyIcon.Backward:
+            case KeyIcon.Next:
+                ctx.DrawRectangle(brush, null, new Rect(c.X + k * 0.64, c.Y - k * 0.92, k * 0.34, k * 1.84), 1, 1);
                 ctx.DrawGeometry(brush, null, Poly(
-                    new Point(c.X - k * 0.95, c.Y), new Point(c.X, c.Y - k), new Point(c.X, c.Y + k)));
-                ctx.DrawGeometry(brush, null, Poly(
-                    new Point(c.X - k * 0.05, c.Y), new Point(c.X + k * 0.9, c.Y - k), new Point(c.X + k * 0.9, c.Y + k)));
-                break;
-            case KeyIcon.Forward:
-                ctx.DrawGeometry(brush, null, Poly(
-                    new Point(c.X - k * 0.95, c.Y - k), new Point(c.X - k * 0.95, c.Y + k), new Point(c.X, c.Y)));
-                ctx.DrawGeometry(brush, null, Poly(
-                    new Point(c.X - k * 0.05, c.Y - k), new Point(c.X - k * 0.05, c.Y + k), new Point(c.X + k * 0.9, c.Y)));
+                    new Point(c.X - k * 0.92, c.Y - k * 0.92),
+                    new Point(c.X + k * 0.42, c.Y),
+                    new Point(c.X - k * 0.92, c.Y + k * 0.92)));
                 break;
         }
 
         if (label is not null)
         {
-            var caption = T(label, 8.5 * _m.TextScale, A(ink, 0.80));
+            var caption = T(label, 8.5 * _m.TextScale, A(ink, 0.78));
             ctx.DrawText(caption, new Point(body.Center.X - caption.Width / 2, body.Bottom - 15 * _m.TextScale));
         }
     }
@@ -883,6 +931,11 @@ public sealed class DeckView : Control
 
     private void DrawList(DrawingContext ctx)
     {
+        if (_m.List.Width <= 0 || _m.Rows <= 0)
+        {
+            return;
+        }
+
         var lib = _m.List;
         var s = _m.TextScale;
         var tracksCount = _session.Library.Playlist.Count;
@@ -999,6 +1052,11 @@ public sealed class DeckView : Control
 
     private int RowAt(Point p)
     {
+        if (_m.List.Width <= 0 || _m.Rows <= 0)
+        {
+            return -1;
+        }
+
         var glass = _m.List.Deflate(8);
         var top = glass.Y + 34 * _m.TextScale;
         var rowH = (glass.Bottom - top - 4) / _m.Rows;
@@ -1559,6 +1617,11 @@ public sealed class DeckView : Control
     private void DrawNamePlate(DrawingContext ctx)
     {
         var plate = _m.NamePlate;
+        if (plate.Width <= 0 || plate.Height <= 0)
+        {
+            return;
+        }
+
         var s = _m.TextScale;
 
         ctx.DrawRectangle(new SolidColorBrush(Color.Parse("#000000"), 0.42), null,
@@ -1614,17 +1677,8 @@ public sealed class DeckView : Control
             switch (i)
             {
                 case 0: _session.Previous(); break;
-                case 1: if (!_session.IsPlaying) _session.TogglePlay(); break;
-                case 2: if (_session.IsPlaying) _session.TogglePlay(); break;
-                case 3:
-                    _session.SeekFraction(0);
-                    if (_session.IsPlaying)
-                    {
-                        _session.TogglePlay();
-                    }
-
-                    break;
-                case 4: _session.Next(); break;
+                case 1: _session.TogglePlay(); break;
+                default: _session.Next(); break;
             }
 
             e.Handled = true;
@@ -1648,6 +1702,7 @@ public sealed class DeckView : Control
         if (Point.Distance(_m.HeaderButton, p) < _m.HeaderButtonRadius + 6)
         {
             _drawerOpen = !_drawerOpen;
+            _eqPanelOpen = false;
             e.Handled = true;
             return;
         }
@@ -1719,6 +1774,13 @@ public sealed class DeckView : Control
             return;
         }
 
+        if (HandleControlPress(p))
+        {
+            e.Handled = true;
+            InvalidateVisual();
+            return;
+        }
+
         var row = RowAt(p);
         if (row >= 0)
         {
@@ -1760,7 +1822,18 @@ public sealed class DeckView : Control
             case Key.Up: _session.Select(Math.Max(0, _session.CurrentIndex - 1)); break;
             case Key.Down: _session.Select(Math.Min(_session.Library.Playlist.Count - 1, _session.CurrentIndex + 1)); break;
             case Key.T: CycleSkin(); break;
-            case Key.D: _drawerOpen = !_drawerOpen; break;
+            case Key.D:
+                _drawerOpen = !_drawerOpen;
+                _eqPanelOpen = false;
+                break;
+            case Key.G: _session.ToggleRepeat(); break;
+            case Key.R: _session.ToggleShuffle(); break;
+            case Key.F: _lyricsOn = !_lyricsOn; break;
+            case Key.E: _waveOn = !_waveOn; break;
+            case Key.D4:
+            case Key.NumPad4:
+                _eqPanelOpen = !_eqPanelOpen;
+                break;
             default: return;
         }
 

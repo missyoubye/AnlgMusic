@@ -15,6 +15,8 @@ public sealed class PlayerSession : IDisposable
     private readonly LamportClock _clock = new();
     private int _index = -1;
     private DateTimeOffset _lastReport = DateTimeOffset.MinValue;
+    private LrcTrack? _lyrics;
+    private double[] _eqGains = EqLibrary.At(1).Copy();
 
     public PlayerSession(string deviceName, IAudioEngine? engine = null, IEnumerable<Track>? seed = null)
     {
@@ -23,7 +25,8 @@ public sealed class PlayerSession : IDisposable
         Library = new CrdtLibrary();
         Engine = engine ?? new SimulatedEngine();
 
-        Engine.Ended += () => Next(autoPlay: true);
+        Engine.SetEq(_eqGains);
+        Engine.Ended += OnEnded;
 
         Seed(seed ?? SampleCatalog.Tracks);
     }
@@ -41,6 +44,33 @@ public sealed class PlayerSession : IDisposable
     public int CurrentIndex => _index;
 
     public bool IsPlaying => Engine.IsPlaying;
+
+    /// <summary>整盘循环：播到最后一首回到第一首，不再停。</summary>
+    public bool Repeat { get; private set; }
+
+    /// <summary>循环打开时，只在当前这首上重复。</summary>
+    public bool RepeatOne { get; private set; }
+
+    /// <summary>随机：手动切歌与自然播完都跳着走。</summary>
+    public bool Shuffle { get; private set; }
+
+    /// <summary>均衡当前档位与增益，面板旋钮、推子都以这里为准。</summary>
+    public int EqSlot { get; private set; } = 1;
+
+    public double[] EqGains => _eqGains;
+
+    public double Volume
+    {
+        get => Engine.Volume;
+        set
+        {
+            Engine.Volume = Math.Clamp(value, 0, 1);
+            StateChanged?.Invoke();
+        }
+    }
+
+    /// <summary>当前曲目所在目录里的同名 .lrc；没有就是空。</summary>
+    public LrcTrack? Lyrics => _lyrics;
 
     public TimeSpan Position => Engine.Position;
 
@@ -82,6 +112,7 @@ public sealed class PlayerSession : IDisposable
             ? track.SourceId
             : $"anlgmusic://{track.SourceId}/{track.Id}";
         Engine.Load(uri, track.Duration);
+        _lyrics = Path.IsPathRooted(track.SourceId) ? LrcTrack.Load(track.SourceId) : null;
         if (autoPlay)
         {
             Engine.Play();
@@ -105,16 +136,7 @@ public sealed class PlayerSession : IDisposable
         StateChanged?.Invoke();
     }
 
-    public void Next(bool autoPlay = true)
-    {
-        var count = Library.Playlist.Count;
-        if (count == 0)
-        {
-            return;
-        }
-
-        Select((_index + 1) % count, autoPlay);
-    }
+    public void Next(bool autoPlay = true) => Advance(autoPlay, natural: false);
 
     public void Previous()
     {
@@ -124,7 +146,111 @@ public sealed class PlayerSession : IDisposable
             return;
         }
 
-        Select((_index - 1 + count) % count, autoPlay: true);
+        var target = Shuffle && count > 1 ? RandomIndex(_index) : (_index - 1 + count) % count;
+        Select(target, autoPlay: true);
+    }
+
+    /// <summary>切到下一首。自然播完时，不循环就走完这一张。</summary>
+    public void Advance(bool autoPlay, bool natural)
+    {
+        var count = Library.Playlist.Count;
+        if (count == 0)
+        {
+            return;
+        }
+
+        int target;
+        if (Shuffle && count > 1)
+        {
+            target = RandomIndex(_index);
+        }
+        else
+        {
+            target = _index + 1;
+            if (target >= count)
+            {
+                if (natural && !Repeat)
+                {
+                    return;
+                }
+
+                target = 0;
+            }
+        }
+
+        Select(target, autoPlay);
+    }
+
+    private int RandomIndex(int exclude)
+    {
+        var count = Library.Playlist.Count;
+        if (count <= 1)
+        {
+            return Math.Max(0, exclude);
+        }
+
+        var target = Random.Shared.Next(count - 1);
+        return target >= exclude ? target + 1 : target;
+    }
+
+    private void OnEnded()
+    {
+        if (Repeat && RepeatOne)
+        {
+            Engine.Seek(TimeSpan.Zero);
+            Engine.Play();
+            ReportProgress(force: true);
+            StateChanged?.Invoke();
+            return;
+        }
+
+        Advance(autoPlay: true, natural: true);
+    }
+
+    public void ToggleRepeat()
+    {
+        Repeat = !Repeat;
+        if (!Repeat)
+        {
+            RepeatOne = false;
+        }
+
+        StateChanged?.Invoke();
+    }
+
+    public void ToggleRepeatOne()
+    {
+        if (!Repeat)
+        {
+            Repeat = true;
+            RepeatOne = true;
+        }
+        else
+        {
+            RepeatOne = !RepeatOne;
+        }
+
+        StateChanged?.Invoke();
+    }
+
+    public void ToggleShuffle()
+    {
+        Shuffle = !Shuffle;
+        StateChanged?.Invoke();
+    }
+
+    /// <summary>旋钮单选一档：0 平直、1 人声、2 现场、3 低音。</summary>
+    public void SelectEqSlot(int slot)
+    {
+        EqSlot = Math.Clamp(slot, 0, EqLibrary.Slots - 1);
+        ApplyEq(EqLibrary.At(EqSlot).Copy());
+    }
+
+    public void ApplyEq(double[] gainsDb)
+    {
+        _eqGains = (double[])gainsDb.Clone();
+        Engine.SetEq(_eqGains);
+        StateChanged?.Invoke();
     }
 
     public void SeekFraction(double fraction)

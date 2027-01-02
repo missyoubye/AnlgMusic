@@ -43,7 +43,9 @@ internal static class Program
             (DeckLayout.Desk, DeckSkin.Silver, "desk-雪花砂"),
             (DeckLayout.Tablet, DeckSkin.Walnut, "tablet-深胡桃"),
             (DeckLayout.Phone, DeckSkin.Walnut, "phone-深胡桃"),
-            (DeckLayout.Desk, DeckSkin.Walnut, "desk-深胡桃-抽屉打开")
+            (DeckLayout.Desk, DeckSkin.Walnut, "desk-深胡桃-抽屉打开"),
+            (DeckLayout.Desk, DeckSkin.Walnut, "desk-深胡桃-均衡浮层"),
+            (DeckLayout.Desk, DeckSkin.Walnut, "desk-深胡桃-波形")
         };
 
         foreach (var shot in shots)
@@ -57,6 +59,16 @@ internal static class Program
             if (shot.Name.Contains("抽屉"))
             {
                 deck.SetDrawer(true);
+            }
+
+            if (shot.Name.Contains("均衡"))
+            {
+                deck.SetEqPanel(true);
+            }
+
+            if (shot.Name.Contains("波形"))
+            {
+                deck.SetWave(true);
             }
             for (var i = 0; i < 10; i++)
             {

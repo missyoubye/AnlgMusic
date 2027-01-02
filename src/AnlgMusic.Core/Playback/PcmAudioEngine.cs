@@ -12,6 +12,9 @@ public sealed class PcmAudioEngine : IAudioEngine
     private readonly object _gate = new();
     private readonly float[] _chunk = new float[8192];
     private readonly double[] _bands = new double[4];
+    private readonly EqChain _eq = new();
+    private double[] _eqGains = new double[EqLibrary.Bands.Length];
+    private int _eqVersion;
 
     private IAudioSource? _source;
     private Thread? _pump;
@@ -62,6 +65,13 @@ public sealed class PcmAudioEngine : IAudioEngine
     {
         get => _volume;
         set => _volume = Math.Clamp(value, 0, 1);
+    }
+
+    public void SetEq(double[] gainsDb)
+    {
+        var copy = (double[])gainsDb.Clone();
+        _eqGains = copy;
+        Interlocked.Increment(ref _eqVersion);
     }
 
     /// <summary>曲目的真实文件路径；空表示这条曲目没有可播的音频，只能时钟推进。</summary>
@@ -220,6 +230,14 @@ public sealed class PcmAudioEngine : IAudioEngine
 
             read -= read % channels;
             ApplyGain(_chunk, read);
+
+            // 均衡先于包络：电平表反映的应当是用户听到的音色
+            if (_eqGains.Length > 0)
+            {
+                _eq.Configure(source.SampleRate, channels, _eqGains, Volatile.Read(ref _eqVersion));
+                _eq.Process(_chunk, read, channels);
+            }
+
             Measure(_chunk, read, channels);
 
             try
